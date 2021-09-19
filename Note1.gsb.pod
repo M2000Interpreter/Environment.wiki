@@ -1,0 +1,603 @@
+\\This is the file for M2000pad. You can use it to read code.<br>
+\\There is a Load.Doc command, which load 1032 (Greek) Ansi bas files (change type to cls to read classes also)<br>
+<br><br><br>\\Copy this in Note1.gsb (you can save it as utf-8 file)<br><br>
+
+<p style="margin-bottom: 0.5cm; line-height: 100%"><font color="#2020ff">MODULE</font><font color="#000000">
+A</font><font color="#aa6030"> {</font><font color="#686813">\\
+notepad</font><br/>
+<font color="#2020ff">Clear</font><font color="#686813">
+\\ Clear all variables/objects</font><br/>
+<font color="#2020ff">Flush</font><font color="#686813">
+\\ Empty the stack</font><br/>
+<font color="#000000">Title$</font><font color="#633063">=&quot;M2000
+Pad&quot;</font><br/>
+<font color="#000000">typ$</font><font color="#633063">=&quot;txt&quot;</font><br/>
+<font color="#2020ff">Dir
+User</font></p>
+<p><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+NotePad</font><font color="#2020ff"> Form</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+Pad EditBox</font><font color="#2020ff"> Form</font><font color="#000000">
+NotePad</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+Inform1 Button</font><font color="#2020ff"> Form</font><font color="#000000">
+NotePad</font><br/>
+<font color="#2020ff">Method</font><font color="#000000">
+Inform1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Colors&quot;</font><font color="#aa6030">, 15, #FFA000</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Inform1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Locked&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+true</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+File1 Combobox</font><font color="#2020ff"> Form</font><font color="#000000">
+NotePad</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+Edit1 Combobox</font><font color="#2020ff"> Form</font><font color="#000000">
+NotePad</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+Help1 Combobox</font><font color="#2020ff"> Form</font><font color="#000000">
+NotePad</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">&quot;label&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;File&quot;</font><font color="#aa6030">,</font><font color="#633063">
+&quot;listtext&quot; </font><font color="#2020ff">As</font><font color="#000000">
+list$</font><font color="#aa6030">,</font><font color="#633063">
+&quot;list&quot; </font><font color="#2020ff">As</font><font color="#000000">
+list$() </font><font color="#686813">'</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#633063">&quot;label&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;Edit&quot;</font><font color="#aa6030">,</font><font color="#633063">&nbsp;&nbsp;&quot;Mark&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+Color(</font><font color="#aa6030">255,100,0</font><font color="#2020ff">)</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Help1</font><font color="#aa6030">,</font><font color="#633063">&quot;label&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;Help&quot;</font><font color="#aa6030">,</font><font color="#633063">&nbsp;&nbsp;&quot;Mark&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+Color(</font><font color="#aa6030">255,100,0</font><font color="#2020ff">)</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+NotePad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Title&quot; </font><font color="#2020ff">As</font><font color="#000000">
+Caption$</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Visible&quot; </font><font color="#2020ff">As</font><font color="#000000">
+Visible</font><font color="#aa6030">,</font><font color="#633063">
+&quot;TitleHeight&quot; </font><font color="#2020ff">As</font><font color="#000000">
+tHeight</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Sizable&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063"> &quot;Text&quot;
+</font><font color="#2020ff">As</font><font color="#000000">
+Pad.Text$</font><font color="#aa6030">,</font><font color="#633063">
+&quot;ShowAlways&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><font color="#aa6030">,</font><font color="#633063">&quot;NoColor&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><font color="#aa6030">,</font><font color="#633063">&quot;SelLength&quot;
+</font><font color="#2020ff">as</font><font color="#000000">
+SelLength</font><br/>
+<font color="#2020ff">Def</font><font color="#000000">
+TitleStr$(a$)</font><font color="#aa6030">=</font><font color="#2020ff">ucase$(left$(</font><font color="#000000">a$</font><font color="#aa6030">,1</font><font color="#2020ff">))</font><font color="#aa6030">+</font><font color="#2020ff">mid$(</font><font color="#000000">a$</font><font color="#aa6030">,2</font><font color="#2020ff">)</font><br/>
+<font color="#000000">Filename$</font><font color="#633063">=</font><font color="#2020ff">Dir$</font><font color="#aa6030">+</font><font color="#633063">&quot;Untitled.txt&quot;</font><br/>
+<font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#2020ff">Title</font><font color="#000000">
+caption$</font><br/>
+<font color="#2020ff">Method</font><font color="#000000">
+NotePad</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,
+2000, 4000, 8000, 4000</font><br/>
+<font color="#2020ff">Layer</font><font color="#000000">
+NotePad</font><font color="#aa6030"> {</font><font color="#2020ff">Cls</font><font color="#aa6030">
+#FFA000}</font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">&quot;MenuStyle&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuWidth&quot;</font><font color="#aa6030">, 3000 </font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#633063">&quot;MenuStyle&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuWidth&quot;</font><font color="#aa6030">,
+3000,</font><font color="#633063">&quot;MenuEnabled&quot; </font><font color="#2020ff">as</font><font color="#000000">
+Enabled() </font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+Help1</font><font color="#aa6030">,</font><font color="#633063">&quot;MenuStyle&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuWidth&quot;</font><font color="#aa6030">, 3000 </font><br/>
+<font color="#2020ff">With</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuEnabled&quot; </font><font color="#2020ff">As</font><font color="#000000">
+mEnable()</font><br/>
+<font color="#2020ff">For This</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">mi$</font><font color="#633063">=&quot;MenuItem&quot;&nbsp;&nbsp;</font><font color="#686813">\\
+mi$ is a temporary variable only for For This Block</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuGroup&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;This&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Open&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Save&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#686813">\\&nbsp;&nbsp;only&nbsp;&nbsp;a
+line here</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">&quot;MenuRadio&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;txt
+files&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">&quot;MenuRadio&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;bas
+files&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><font color="#aa6030">,</font><font color="#2020ff">False</font><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Close&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Quit&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuGroup&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;This&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Cut&quot;</font><font color="#aa6030">,</font><font color="#2020ff">False</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Copy&quot;</font><font color="#aa6030">,</font><font color="#2020ff">False</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Paste&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;Less
+Indent&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#000000">
+mi$</font><font color="#aa6030">,</font><font color="#633063">&quot;More
+Indent&quot;</font><font color="#aa6030">,</font><font color="#2020ff">True</font><font color="#aa6030">
+</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Help1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;MenuGroup&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;This&quot;</font><br/>
+<font color="#aa6030">}</font></p>
+<p><br/>
+<font color="#2020ff">Document</font><font color="#000000">
+BackUp$</font><font color="#aa6030">=</font><font color="#633063">&quot;Write
+something...&quot;</font><br/>
+<font color="#000000">Pad.Text$</font><font color="#633063">=</font><font color="#000000">BackUp$</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+NotePad.Unload</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read
+New</font><font color="#000000"> &amp;Ok</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">After</font><font color="#aa6030">
+30 {</font><font color="#2020ff">call local</font><font color="#000000">
+File1.DblClick(</font><font color="#aa6030">8</font><font color="#000000">)
+</font><font color="#aa6030">}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Ok</font><font color="#633063">=</font><font color="#2020ff">True</font></p>
+<p><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Notepad.Resize</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Layer</font><font color="#000000">
+NotePad</font><font color="#aa6030"> { </font><font color="#2020ff">Cls
+Color(</font><font color="#aa6030">255, 160, 0</font><font color="#2020ff">)
+</font><font color="#aa6030">,0}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+NotePad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Width&quot; </font><font color="#2020ff">As</font><font color="#000000">
+NP.Width</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Height&quot; </font><font color="#2020ff">As</font><font color="#000000">
+NP.Height</font><font color="#aa6030">,</font><font color="#633063">
+&quot;TitleHeight&quot; </font><font color="#2020ff">As</font><font color="#000000">
+tHeight</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">tHeight1</font><font color="#633063">=</font><font color="#000000">theight</font><font color="#aa6030">*2</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+File1</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*2,</font><font color="#000000">
+tHeight</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*80,</font><font color="#000000">
+tHeight</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Edit1</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*2+</font><font color="#2020ff">twipsX</font><font color="#aa6030">*80,</font><font color="#000000">
+tHeight</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*80,</font><font color="#000000">
+tHeight</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Help1</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*2+</font><font color="#2020ff">twipsX</font><font color="#aa6030">*160,</font><font color="#000000">
+tHeight</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*80,</font><font color="#000000">
+tHeight</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Inform1</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*2+</font><font color="#2020ff">twipsX</font><font color="#aa6030">*240,</font><font color="#000000">
+tHeight</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*160,</font><font color="#000000">
+tHeight</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+NP.height</font><font color="#aa6030">&gt;1000 </font><font color="#2020ff">Then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;move&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+twipsX</font><font color="#aa6030">*2,</font><font color="#000000">
+tHeight1</font><font color="#aa6030">,</font><font color="#000000">
+NP.Width</font><font color="#aa6030">-</font><font color="#2020ff">twipsX</font><font color="#aa6030">*5,</font><font color="#000000">
+NP.Height</font><font color="#aa6030">-</font><font color="#000000">tHeight1</font><font color="#aa6030">-</font><font color="#2020ff">twipsx</font><font color="#aa6030">*3</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;NoWrap&quot; </font><font color="#2020ff">As</font><font color="#000000">
+NoWrap</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+Not</font><font color="#000000"> NoWrap</font><font color="#aa6030">
+</font><font color="#2020ff">Then Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;Resize&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Edit1.OpenMenu</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Local</font><font color="#000000">
+X</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">X</font><font color="#633063">=</font><font color="#000000">SelLength</font><font color="#aa6030">&gt;0</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Enabled(</font><font color="#aa6030">0</font><font color="#000000">)</font><font color="#633063">=</font><font color="#000000">X</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Enabled(</font><font color="#aa6030">1</font><font color="#000000">)</font><font color="#633063">=</font><font color="#000000">X</font><br/>
+<font color="#aa6030">}</font></p>
+<p><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Edit1.DblClick</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read
+Local</font><font color="#000000"> Edit1index</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Select
+Case</font><font color="#000000"> Edit1index</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Case</font><font color="#aa6030">
+0</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;mn1sub&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;Resize&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Case</font><font color="#aa6030">
+1</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;mn2sub&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Case</font><font color="#aa6030">
+2</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;mn3sub&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;GetFocus&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;Resize&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Case</font><font color="#aa6030">
+4</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;PressKey&quot;</font><font color="#aa6030">,
+9, 1</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Case</font><font color="#aa6030">
+5</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;PressKey&quot;</font><font color="#aa6030">,
+9, 0</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">End
+Select</font></p>
+<p><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Pad.Inform</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read
+New</font><font color="#000000"> L</font><font color="#aa6030">,</font><font color="#000000">
+P</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Inform1</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Caption&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+format$(</font><font color="#633063">&quot;{0}-{1}&quot;</font><font color="#aa6030">,
+</font><font color="#000000">L</font><font color="#aa6030">,</font><font color="#000000">P</font><font color="#2020ff">)</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;Show&quot;</font><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Pad.PopUp</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read
+Local</font><font color="#000000"> X</font><font color="#aa6030">,</font><font color="#000000">
+Y</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;PopUpMenu&quot;</font><font color="#aa6030">,</font><font color="#633063">
+&quot;&quot;</font><font color="#aa6030">,</font><font color="#000000">X</font><font color="#aa6030">
+,</font><font color="#000000"> Y</font><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+File1.MenuChecked</font><font color="#aa6030"> {</font><br/>
+<font color="#2020ff">Read
+New</font><font color="#000000"> RadioIndex</font><font color="#aa6030">
+</font><font color="#686813">\\ 3 or 4</font><br/>
+<font color="#2020ff">If</font><font color="#000000">
+RadioIndex</font><font color="#aa6030"> =3 </font><font color="#2020ff">then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">After</font><font color="#aa6030">
+30 { </font><font color="#2020ff">local</font><font color="#000000">
+a$</font><font color="#aa6030">=</font><font color="#633063">&quot;.&quot;</font><font color="#aa6030">+</font><font color="#2020ff">file.type$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#aa6030">,</font><font color="#000000">
+b$</font><font color="#aa6030">=</font><font color="#2020ff">File.name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Filename$</font><font color="#633063">=</font><font color="#2020ff">File.path$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#aa6030">+</font><font color="#2020ff">Left$(</font><font color="#000000">B$</font><font color="#aa6030">,</font><font color="#2020ff">Len(</font><font color="#000000">B$</font><font color="#2020ff">)</font><font color="#aa6030">-</font><font color="#2020ff">Len(</font><font color="#000000">a$</font><font color="#2020ff">))</font><font color="#aa6030">+</font><font color="#633063">&quot;.txt&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">typ$</font><font color="#633063">=&quot;txt&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;ColorCollection1&quot;</font><font color="#aa6030">,</font><font color="#633063">
+&quot;&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;NoColor&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Show&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">}
+</font><font color="#2020ff">else.if</font><font color="#000000">
+RadioIndex</font><font color="#aa6030"> =4 </font><font color="#2020ff">then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">After</font><font color="#aa6030">
+30 { </font><font color="#2020ff">local</font><font color="#000000">
+a$</font><font color="#aa6030">=</font><font color="#633063">&quot;.&quot;</font><font color="#aa6030">+</font><font color="#2020ff">file.type$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#aa6030">,</font><font color="#000000">
+b$</font><font color="#aa6030">=</font><font color="#2020ff">File.name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Filename$</font><font color="#633063">=</font><font color="#2020ff">File.path$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#aa6030">+</font><font color="#2020ff">Left$(</font><font color="#000000">B$</font><font color="#aa6030">,</font><font color="#2020ff">Len(</font><font color="#000000">B$</font><font color="#2020ff">)</font><font color="#aa6030">-</font><font color="#2020ff">Len(</font><font color="#000000">a$</font><font color="#2020ff">))</font><font color="#aa6030">+</font><font color="#633063">&quot;.bas&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">typ$</font><font color="#633063">=&quot;bas&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">With</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;ColorCollection1&quot;</font><font color="#aa6030">,</font><font color="#633063">
+&quot;|AND|OR|XOR|NOT|CLS|DEBUG.|PRINT|DECLARE|CONST|GOTO|DO|LOOP|WHILE|WEND|WITH|REFRESH|LET|GET|SET|DOEVENTS|SELECT|CASE|FALSE|TRUE|OPTION|EXPLICIT|LIB|DIM|REDIM|PUBLIC|PRIVATE|FUNCTION|SUB|IF|THEN|ELSE|ELSEIF|END|SELECT|FOR|NEXT|TO|AS|LONG|BOOLEAN|STRING|OBJECT|EXIT|BYVAL|NEW|LEFT$(|LEFT(|RIGHT$(|RIGHT(|MID$(|MID(|UBOUND(|LBOUND(|CSTR(|CDBL(|CLNG(|STR$(|STRING$(|INSTR(|ASC(|CHR(|CHR$(|COS(|SIN(|LOG(|RGB(|REM|REPLACE(|&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;NoColor&quot;</font><font color="#aa6030">,</font><font color="#2020ff">
+False</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;ReColor&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Show&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">}</font></p>
+<p><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+File1.DblClick</font><font color="#aa6030"> {</font><br/>
+\\ we use
+functions As subs here<br/>
+\\ each function and each module have a
+name (define a namespace)<br/>
+\\ but here real module name is the
+File1.DblClick() host module<br/>
+\\ this is done because is a Gui
+Event Service Function<br/>
+\\ and called with Local tag (Call
+Local)<br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read
+New</font><font color="#000000"> File1index</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Local</font><font color="#000000">
+cont</font><font color="#aa6030">,</font><font color="#000000">
+cont2</font><font color="#aa6030">,</font><font color="#000000"> f$</font><font color="#aa6030">,</font><font color="#000000">
+NL$</font><font color="#aa6030">=</font><font color="#633063">{</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">File1index</font><font color="#aa6030">++</font><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+Because we want some jumps..we use&nbsp;&nbsp;On Goto<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+on Goto need here a block<br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">On</font><font color="#000000">
+File1index</font><font color="#2020ff"> Goto</font><font color="#000000">
+Open1</font><font color="#aa6030">,</font><font color="#000000">
+Save1</font><font color="#aa6030">,</font><font color="#000000">
+ExitNow</font><font color="#aa6030">,</font><font color="#000000">
+ExitNow</font><font color="#aa6030">,</font><font color="#000000">
+ExitNow</font><font color="#aa6030">,</font><font color="#000000">
+ExitNow</font><font color="#aa6030">,</font><font color="#000000">
+Save2</font><font color="#aa6030">,</font><font color="#000000">
+ExitNow</font><font color="#aa6030">,</font><font color="#000000">
+Unload</font><br/>
+<font color="#000000">Exitnow</font><font color="#aa6030">:</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Exit</font><br/>
+<font color="#000000">Open1</font><font color="#aa6030">:</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+Pad.Text$</font><font color="#aa6030">&lt;&gt;</font><font color="#000000">BackUp$</font><font color="#aa6030">
+</font><font color="#2020ff">Then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+Ask(</font><font color="#633063">&quot;Save Changes first?&quot;</font><font color="#aa6030">,</font><font color="#000000">Title$</font><font color="#aa6030">,
+</font><font color="#633063">&quot;Yes&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;No&quot;</font><font color="#2020ff">)</font><font color="#aa6030">=1
+</font><font color="#2020ff">Then Goto</font><font color="#000000">
+Save1</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Layer</font><font color="#000000">
+NotePad</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Open.file</font><font color="#000000">
+filename$</font><font color="#aa6030">,,</font><font color="#633063">&quot;Load
+Text (&quot;</font><font color="#aa6030">+</font><font color="#000000">typ$</font><font color="#aa6030">+</font><font color="#633063">&quot;)
+File&quot;</font><font color="#aa6030">,</font><font color="#000000">typ$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;GetFocus&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read</font><font color="#000000">
+f$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+f$</font><font color="#aa6030">&lt;&gt;</font><font color="#633063">&quot;&quot;
+</font><font color="#2020ff">Then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Filename$</font><font color="#633063">=</font><font color="#000000">f$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+exist(</font><font color="#000000">F$</font><font color="#2020ff">)
+then</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Clear</font><font color="#000000">
+BackUp$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Load.Doc</font><font color="#000000">
+BackUp$</font><font color="#aa6030">,</font><font color="#000000"> f$</font><font color="#aa6030">
+,
+1032</font><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">title</font><font color="#000000">
+caption$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Pad.Text$</font><font color="#633063">=</font><font color="#000000">BackUp$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
+</font><font color="#2020ff">else</font><font color="#000000">
+Pad.text$</font><font color="#aa6030">=</font><font color="#633063">&quot;&quot;</font><font color="#aa6030">:
+</font><font color="#2020ff">Clear</font><font color="#000000">
+BackUp$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;ReColor&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Exit</font><br/>
+<font color="#000000">Save1</font><font color="#aa6030">:</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Layer</font><font color="#000000">
+NotePad</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Save.As</font><font color="#000000">
+Filename$</font><font color="#aa6030">,,</font><font color="#633063">&quot;Save
+Text (&quot;</font><font color="#aa6030">+</font><font color="#000000">typ$</font><font color="#aa6030">+</font><font color="#633063">&quot;)
+File&quot;</font><font color="#aa6030">,</font><font color="#000000">typ$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">if
+not</font><font color="#000000"> cont2</font><font color="#aa6030">
+</font><font color="#2020ff">then Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">&quot;GetFocus&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Read</font><font color="#000000">
+f$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+f$</font><font color="#aa6030">=</font><font color="#633063">&quot;&quot;
+</font><font color="#2020ff">Then Exit</font><font color="#aa6030">
+</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+lcase$(file.type$(</font><font color="#000000">f$</font><font color="#2020ff">))</font><font color="#aa6030">&lt;&gt;</font><font color="#000000">typ$</font><font color="#aa6030">
+</font><font color="#2020ff">then</font><font color="#000000">
+f$</font><font color="#aa6030">=</font><font color="#000000">f$</font><font color="#aa6030">+</font><font color="#633063">&quot;.&quot;</font><font color="#aa6030">+</font><font color="#000000">typ$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+Exist(</font><font color="#000000">f$</font><font color="#2020ff">)
+Then If Ask(</font><font color="#000000">NL$</font><font color="#aa6030">+</font><font color="#633063">&quot;Overwrite&quot;</font><font color="#aa6030">+</font><font color="#000000">NL$</font><font color="#aa6030">+</font><font color="#000000">f$</font><font color="#aa6030">,</font><font color="#000000">Title$</font><font color="#aa6030">,
+</font><font color="#633063">&quot;Yes&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;No&quot;</font><font color="#2020ff">)</font><font color="#aa6030">&lt;&gt;1
+</font><font color="#2020ff">Then Exit</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Try</font><font color="#000000">
+ok</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Clear</font><font color="#000000">
+BackUp$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">BackUp$</font><font color="#633063">=</font><font color="#000000">Pad.Text$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Save.Doc</font><font color="#000000">
+BackUp$</font><font color="#aa6030">,</font><font color="#000000">
+f$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">filename$</font><font color="#633063">=</font><font color="#000000">f$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+ok</font><font color="#aa6030"> </font><font color="#2020ff">else
+beep</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+not</font><font color="#000000"> cont</font><font color="#aa6030">
+</font><font color="#2020ff">then
+Exit</font><br/>
+<font color="#000000">Save2</font><font color="#aa6030">:</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">cont</font><font color="#633063">=</font><font color="#2020ff">True</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+Pad.Text$</font><font color="#aa6030">&lt;&gt;</font><font color="#000000">BackUp$</font><font color="#aa6030">
+</font><font color="#2020ff">Then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If
+Ask(</font><font color="#633063">&quot;Save Changes?&quot;</font><font color="#aa6030">,</font><font color="#000000">Title$</font><font color="#aa6030">,
+</font><font color="#633063">&quot;Yes&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;No&quot;</font><font color="#2020ff">)</font><font color="#aa6030">=1
+</font><font color="#2020ff">Then Goto</font><font color="#000000">
+Save1</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Clear</font><font color="#000000">
+BackUp$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Pad.Text$</font><font color="#633063">=&quot;&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">If</font><font color="#000000">
+Cont2</font><font color="#aa6030"> </font><font color="#2020ff">then</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+NotePad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;CloseNow&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
+</font><font color="#2020ff">Else</font><font color="#aa6030">
+{</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">FileName$</font><font color="#633063">=</font><font color="#2020ff">Dir$</font><font color="#aa6030">+</font><font color="#633063">&quot;Untitled.&quot;</font><font color="#aa6030">+</font><font color="#000000">typ$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Caption$</font><font color="#633063">=</font><font color="#000000">TitleStr$(</font><font color="#2020ff">File.Name$(</font><font color="#000000">Filename$</font><font color="#2020ff">)</font><font color="#000000">)
+</font><font color="#aa6030">+</font><font color="#633063">&quot; -
+M2000 Pad&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;Resize&quot;</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Exit</font><br/>
+<font color="#000000">Unload</font><font color="#aa6030">:</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Cont2</font><font color="#633063">=</font><font color="#2020ff">True</font><font color="#aa6030">
+: </font><font color="#2020ff">Goto</font><font color="#000000">
+Save2</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Function</font><font color="#000000">
+Help1.OpenMenu</font><font color="#aa6030"> {</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Local</font><font color="#000000">
+A</font><font color="#aa6030">,</font><font color="#000000">
+info$</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">Info$</font><font color="#633063">={</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;This
+is an example</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;of
+a notepad</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;written
+for M2000 Environment</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use
+F1 to change
+wrap</font><br/>
+<font color="#633063">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#000000">A</font><font color="#633063">=</font><font color="#2020ff">Ask(</font><font color="#000000">info$</font><font color="#aa6030">,</font><font color="#000000">Title$</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;</font><font color="#aa6030">,</font><font color="#633063">&quot;&quot;</font><font color="#2020ff">)</font><br/>
+<font color="#aa6030">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#2020ff">Method</font><font color="#000000">
+Pad</font><font color="#aa6030">,</font><font color="#633063">
+&quot;GetFocus&quot;</font></p>
+<p><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#2020ff">Call
+Local</font><font color="#000000"> Notepad.Resize()</font><br/>
+\\
+open As moda<br/>
+<font color="#2020ff">Title</font><font color="#000000">
+Title$</font><font color="#aa6030">, 0</font><br/>
+<font color="#2020ff">After</font><font color="#aa6030">
+100 {</font><font color="#2020ff">Title</font><font color="#000000">
+Title$</font><font color="#aa6030">}</font><br/>
+<font color="#2020ff">Method</font><font color="#000000">
+NotePad</font><font color="#aa6030">,</font><font color="#633063">&quot;Show&quot;
+</font><font color="#aa6030">, 1</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+Pad</font><font color="#2020ff"> Nothing</font><br/>
+<font color="#2020ff">Declare</font><font color="#000000">
+NotePad</font><font color="#2020ff"> Nothing</font><font color="#aa6030">
+</font><br/>
+<font color="#2020ff">Print</font><font color="#633063">
+&quot;Done&quot;</font></p>
+<p><br/>
+<font color="#aa6030">}</font><br/>
+<font color="#000000">A</font><font color="#aa6030">:
+</font><font color="#2020ff">end</font></p>
+<p><br/>
+<br/>
+<br/>
+
+</p>

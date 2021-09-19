@@ -1,0 +1,358 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<b>Dynamic Scope</b><br />
+This example run in a module<br />
+<b>(print 3 and 1</b>) <br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<div style="line-height: 100%; margin-bottom: 0.5cm;">
+\\ x isn't
+global<br />
+\\ but x is visible from subs in this
+module<br />
+<span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: black;">f()</span><br />
+<span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+<span style="color: #2020ff;">sub</span><span style="color: black;">
+g()</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">2</span><br />
+<span style="color: #2020ff;">end
+sub</span></div>
+<span style="color: #2020ff;">sub</span><span style="color: black;">
+f()</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">local</span><span style="color: black;">
+x</span><span style="color: #aa6030;">=3</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">g()</span><br />
+<span style="color: #2020ff;">end
+sub</span><br />
+<br />
+<br />
+<b>Lexical Scope</b><br />
+This example run in a module and return 1 and 2. We need to make Global x and Global g(), and also to change a global value we need to use &lt;= and not a&nbsp; simple =<br />
+<b>(print 1 and 2</b>) <br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<span style="color: #2020ff;">Global</span><span style="color: black;">
+x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: #2020ff;">Function
+Global</span><span style="color: black;"> g</span><span style="color: #aa6030;">
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\ for globals we have to
+use &lt;=<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">&lt;=</span><span style="color: #aa6030;">2</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+f</span><span style="color: #aa6030;"> {</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+x=3 make a local x, or if x exist as local then change value to
+3<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\ but local x make always
+a new variable<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\ so Local
+x,x,x make three x and last one is visible.<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Local</span><span style="color: black;">
+x</span><span style="color: #aa6030;">=3 </span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Call</span><span style="color: black;">
+g() </span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Call</span><span style="color: black;">
+f()</span><br />
+<span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+<br />
+<br />
+<b>Lexical Scope using only one global x</b><br />
+<b>(print 1 and 2</b>)<br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<div align="left">
+<span style="color: #2020ff;">Global</span><span style="color: black;">
+x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+f</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Function</span><span style="color: black;">
+g</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+for globals we have to use &lt;=<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">&lt;=</span><span style="color: #aa6030;">2</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">3
+</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Call</span><span style="color: black;">
+g() </span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Call</span><span style="color: black;">
+f()</span><br />
+<span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span></div>
+<br />
+<b>Dynamic Scope using functions</b><br />
+<b>(print 3 and 1) </b><br />
+We use Call Local which call functions with parent name. So each time scope is the same. Here x=3 in Function F can't make a local x, we have to use Local x=3.<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<div align="left" style="line-height: 100%; margin-bottom: 0cm;">
+<span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+g</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">2</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+f</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Local</span><span style="color: black;">
+x</span><span style="color: #aa6030;">=3 </span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Call
+local</span><span style="color: black;"> g() </span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Call
+Local</span><span style="color: black;"> f()</span><br />
+<span style="color: #2020ff;">Print</span><span style="color: black;">
+x</span></div>
+<br />
+<br />
+<br />
+<br />
+<br />
+<span style="font-size: small;"><br /></span>
+<br />
+<h4 style="text-align: left;">
+<span style="font-size: small;">Lifetime of an entity</span></h4>
+Entities are named values/containers (we say variables, but include constants) and named code<br />
+A name scope begins where first time interpret assign value, or perform a declaration which automatic assign zero/empty_string/empty_array values. This is not true for subs, because subs names searched once from the bottom, when we call them, and in an another call interpreter use a hash table to get entry point for them. The same happen for labels, numeric or named, for Goto and Gosub (simple routines, exactly like Basic's), interpreter use a hash table to find them. These hash tables cleared after the use of an Inline statement. Lables/Subs can called from any direction. Block {} of code are exit using goto.<br />
+<br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+something</span><span style="color: #aa6030;"> {</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+test simple goto (else 200 is same like else goto 200)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\\
+and simple routines using gosub<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">x</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">gosub</span><span style="color: black;">
+alfa</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">gosub</span><span style="color: black;">
+alfa</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">gosub</span><span style="color: black;">
+alfa</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">if</span><span style="color: black;">
+x</span><span style="color: #aa6030;">&gt;1 </span><span style="color: #2020ff;">else</span><span style="color: #aa6030;">
+200</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: #633063;">
+"ok2"</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #633063;">200</span><span style="color: #2020ff;">
+Print</span><span style="color: #633063;"> "ok3"</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #633063;">210</span><span style="color: black;">
+x</span><span style="color: #aa6030;">++</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #633063;">220</span><span style="color: #2020ff;">
+if</span><span style="color: black;"> x</span><span style="color: #aa6030;">&lt;5
+</span><span style="color: #2020ff;">then loop</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: #633063;">
+"ok4"</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">exit</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">alfa</span><span style="color: #aa6030;">:</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: #633063;">
+"ok"</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Return</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Call</span><span style="color: black;">
+Something()</span><br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+A <b>clear</b> command inside a module/function clear variables from that module/function and newer. A clear command in manual mode clear every variable, global and static, and perform garbage collection. Using command <b>Flush Garbage</b> we can perform garbage collection without clearing variables.<br />
+Named entities have lifetime of parent (entity which defines entities). Global entities have same lifetime as normal.<br />
+<br />
+<b>Threads</b> (have no name but a handler) normally have also lifetime same as parent module/function, except for those threads that starts in a thread, so they have no parent.<br />
+<br />
+<b>Com external objects</b>, or internal Com like <b>GUI elements (Forms, Controls)</b>, and <b>properties</b> for them (early bindings to objects), have also life time&nbsp; same of parent. Pointers for them are "smart" which means that one pointer only exist for one object, and every time we need a pointer as a copy of pointer, we get just&nbsp; a reference to first name which hold the actual pointer<br />
+<b>Groups</b> (standard objects of M2000), are value types and can be named, so have lifetime of parent, or can be copied in containers, and then can be leave until a new group replace them or when containers get out of scope.<br />
+<b>Arrays, Inventories (inventory, an association list with hash table), Stacks</b> are three type of containers, and handled by pointers. Arrays are two kinds, those arrays <i>that can be copied</i>, and those that can be passed by pointer. In each case, using stack to pass an array always passed a pointer to array, end when we pop the array we get a pointer to a copy of array or a copy of pointer to array depends of where we read, if we read pointer to a name with parenthesis "()" then we get a copy (shallow copies, for containers in containers, but copies for groups in containers), else if we read a simple name (without ( or&nbsp; % or $ as last symbol) we get pointer to array. There is no null pointer for containers. There are empty containers, or a starting value of a double, and then this can be change to a pointer to a container, and can get any type of container, but no a double value (is a Missing Object error)<br />
+<br />
+<b>Event objects</b> are value types, so we get always a copy, and these leave like any named entity. Events hold code for functions, and sometimes we want some functions to run in a group context because are functions belonging to groups, or in module context, changing function to act as module, replacing the name appropriate and automatic (Using a Lazy$() function, see example below), we say that these functions utilize another context (parent group or parent module). If we get a copy of event and later <b>call event</b> (means raise event), calling all functions inside (multicast), and if some of them utilize another context, maybe we get an error if any of these functions is out of context.<br />
+<br />
+<b>Lambda functions</b> may have closures as local for them, and any call of them (recursive call using Lambda() or lambda$() as name of function). Lambda functions are value types, we can copy them. Containers as closures copied by pointer (so they passed by reference). A lambda function has own context as a black box. Each lambda function has a name without parenthesis to use it as an entity and a name with parenthesis to call the included function. If we pass by reference a lamda function, as function reference then we miss the object, and all variables inside lambda object. If we pass by reference the lambda object then we get all, closures and the included function. If we pass by value we get a copy of all (except those closures that are pointers, so we get a copy of that pointers)<br />
+<br />
+<b>Lifetime for a Bag for static variables</b>. Each call from a parent to a child may hold a bag of static variables. These variables can be cleared if parent bag cleared. Functions that are called by Events objects that are used by forms, feed global bag,so we have to clear global bag manual from M2000 terminal.<br />
+Static variables created per calling object (first object is the terminal's execution object, and all other are children, or children of children). So static variables can be erased if a clear command executed at parent, except for terminal, which has no parent, and clear then clear all static variables.<br />
+<br />
+<b>Static modules/functions</b> are those in level 0, and are visible in terminal mode. They can erased using New, erase modules/functions list, or Start (warm reset for M2000 runtime environment), or using remove for removing the newest of them. They can change definition using Set Load (like load from terminal) or using load from terminal. Also we can change definition by editing it as it run, but edited definition can be used next time, or when we call a sub or using goto to a label (which first time we use in the first code, after edit command)<br />
+<br />
+<b>A Sub is named code in module or function</b>, and uses parent context, all parent context is visible in sub, but also can make temporary variables and modules/functions. Subs have no static variables, they use parent static variables.<br />
+A For object {} block define a block for temporary definitions. A for This {} block can be used any where for temporary definitions.<br />
+<br />
+<br />
+<b>Scope</b><br />
+Static A after local A is an error, we can't mix static and local with same name. Local A after static A has same effect but no error happen. If we perform A++ then local A change, not static A, and always we read static A first.<br />
+<br />
+<br />
+A Local A shadow Global A, for lifetime of local one. A second Local A shadow old Local A, for life time of second one.<br />
+<br />
+Any local variable is visible in module/Function/Sub/For object block, where defined<br />
+Any Global variable is visible from where we define it., but we can shadow it with a local with same name.<br />
+<br />
+If we use global const x=123456 then we have to use inside a child module "const x" without value to make a reference as local x to prevent a new local by using X=10<br />
+<b><br />Check Visibility by code</b><br />
+We can check if a variable is visible using Valid(). We can check if a module/function exist using module$(). We can't examine if a sub exist.<br />
+local modules/functions are not visible by child modules and parent modules. This hold for variables.<br />
+We can decorate a module by replacing a inner module definition at calling, and for that call only, using a parent module. Module Decoration is a way to handle code inside module at calling. functions and subs can't decorated. <br />
+We can load libraries, as local/global modules/functions. Loading as global may we change existing globals, if we use Set Load nameoledib. To get global without altering global with same names, we have to explicitly define modules as globals in library. So we load library as local and get modules as globals, shadowing any global with same name.<br />
+<br />
+<b>A group in a container</b> has all data encapsulated (closed for altering). When we use it, interpreter open it using a hidden name, and at the end all data closed again. We can define private and public members for groups. Also we can define class members (members that is no actual members of group, but act as members). A local member (variable) in a closed group always intialised at the opening, and never save value, but can alter value in lifetime of opening. A local member in a named group (not in container) never be referenced, among other members when we pass group by reference (and this is a way to check if a group is a reference or not). A reference of group is a new group which have all members passed by reference, on another group. (it is not a pointer to group). In a reference of group we can add members, but this addition wasn't performed in first group)/<br />
+<br />
+<b>A SuperClass is a group</b> with an internal pointer to a closed group, with no members. When we assign a superclass or a group with superclass in a name then performed a copy of all members of superclass (except those members that we defined as unique to super class) plus a setting to group internal superclass pointer to that superclass. A group may have many sub groups and each sub group may have own super class. Superclasses can't hold pointer to any superclass. When we use For SuperClass {} to access superclass, interpreter open superclass, but always allow one time opening,and if second time happen before first closed then an error occur. Superclass used for holding common members. If no pointer to superclass exist then superclass removed.<br />
+<br />
+<b>A Class definition</b> is a function which return a group. A class is always global, except those class definitions inside classes or groups which are member to group.<br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<span style="color: #2020ff;">Group</span><span style="color: black;"> A</span><span style="color: #aa6030;">
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">X</span><span style="color: #633063;">=</span><span style="color: #aa6030;">10</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Module</span><span style="color: black;">
+alfa</span><span style="color: #aa6030;"> (</span><span style="color: black;">&amp;B</span><span style="color: #aa6030;">)
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Group</span><span style="color: black;">
+B</span><span style="color: #aa6030;">
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">Y</span><span style="color: #633063;">=</span><span style="color: #aa6030;">30</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Module</span><span style="color: black;">
+delta</span><span style="color: #aa6030;"> (</span><span style="color: black;">&amp;C</span><span style="color: #aa6030;">)
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Group</span><span style="color: black;">
+C</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Module</span><span style="color: black;">
+XY</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print
+.</span><span style="color: black;">X</span><span style="color: #aa6030;">*</span><span style="color: black;">.Y</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">C.X</span><span style="color: #633063;">/=</span><span style="color: #aa6030;">2</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Push</span><span style="color: black;">
+C</span><span style="color: #aa6030;"> </span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">delta
+&amp;B</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: black;">alfa
+&amp;A</span><br />
+<span style="color: black;">A.X</span><span style="color: #633063;">+=</span><span style="color: #aa6030;">100</span><br />
+<span style="color: #2020ff;">Print</span><span style="color: black;">
+A.X</span><br />
+<span style="color: #2020ff;">Read</span><span style="color: black;">
+AA</span><br />
+<span style="color: black;">AA.XY</span><br />
+<span style="color: #2020ff;">Rem</span><span style="color: #aa6030;">
+: </span><span style="color: #2020ff;">list</span><span style="color: #686813;">&nbsp;&nbsp;\\
+unhide List to see list of variables)</span><br />
+<br />
+<br />
+<br />
+<b>Example for changing code using editor as code runs.</b><br />
+<b>edit a</b><br />
+(open editor for module A)<br />
+<b>inline "edit "+module$<br />goto 100</b><br />
+(press esc to exit)<br />
+When run this, using A as command in M2000 terminal, you get editor with context above. So delete all and leave first line empty then write from second line 100 Print "Ok"<br />
+<b>\\ one line left </b><br />
+<b>100 Print "Ok"</b><br />
+<br />
+(Press Exit) and now you get Ok because interpreter search from second line for label 100, and found it. If no label 100 exist then goto used as exit. A goto to a not exist label is an exit (same for a Gosub to a non exist label, but Gosub to a non exist sub is an error).<br />
+<br />
+<br />
+<style type="text/css">p { margin-bottom: 0.25cm; line-height: 120%; }</style>
+
+
+<br />
+<div align="left" style="line-height: 100%; margin-bottom: 0cm;">
+\\
+Example of using user event in a Form <br />
+\\ use clear before enter
+this module to clear all containers for static variables<br />
+<span style="color: #2020ff;">clear</span><br />
+<span style="color: #2020ff;">Declare</span><span style="color: black;">
+alfa</span><span style="color: #2020ff;"> form event</span><span style="color: black;">
+aa</span><br />
+<span style="color: black;">X</span><span style="color: #633063;">=</span><span style="color: #aa6030;">1</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+that</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Stack</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Static</span><span style="color: black;">
+Y</span><span style="color: #aa6030;">=100</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
+show all messages which they don't use arguments by reference<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
+using Lazy$() we push this function at the same lexical scope as
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' parent, which is the same
+for X, so X is visible<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">X</span><span style="color: #aa6030;">++</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">Y</span><span style="color: #aa6030;">++</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+X</span><span style="color: #aa6030;">,</span><span style="color: black;"> Y</span></div>
+<br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Function</span><span style="color: black;">
+that1</span><span style="color: #aa6030;"> {</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Static</span><span style="color: black;">
+X</span><span style="color: #aa6030;">=10000</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Stack</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: black;">X</span><span style="color: #aa6030;">++</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print</span><span style="color: black;">
+X</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">if</span><span style="color: black;">
+X</span><span style="color: #aa6030;">&gt;10020 </span><span style="color: #2020ff;">then</span><span style="color: #aa6030;">
+{</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Drop</span><span style="color: #aa6030;">
+: </span><span style="color: #2020ff;">Read</span><span style="color: black;">
+&amp;Form1</span><span style="color: #aa6030;"> </span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Print
+Type$(</span><span style="color: black;">Form1</span><span style="color: #2020ff;">)</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">Method</span><span style="color: black;">
+Form1</span><span style="color: #aa6030;">,</span><span style="color: #633063;">
+"CloseNow"</span><br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span><br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
+get same message<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' but X
+isn't visible<br />
+<span style="color: #aa6030;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #2020ff;">refresh
+</span><br />
+<span style="color: #aa6030;">}</span><br />
+<span style="color: #2020ff;">Event</span><span style="color: black;">
+aa</span><span style="color: #2020ff;"> New Lazy$(</span><span style="color: black;">&amp;that()</span><span style="color: #2020ff;">)</span><span style="color: #aa6030;">,</span><span style="color: black;">
+&amp;that1()</span><br />
+<span style="color: #2020ff;">method</span><span style="color: black;">
+alfa</span><span style="color: #aa6030;">,</span><span style="color: #633063;">"show"</span><span style="color: #aa6030;">,
+1</span><br />
+<span style="color: #2020ff;">Declare</span><span style="color: black;">
+alfa nothing</span></div>

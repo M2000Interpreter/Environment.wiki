@@ -1,0 +1,672 @@
+## M2000 is a Programming Language and an Environment
+
+***
+
+M2000 programming language a flavor of Basic language with objects, running in a Virtual Environment, a program which execute commands and programs written for this. The main goal in M2000 is for a pupil to use the Environment for Graphics, Files, Databases, Multimedia. The language has a minimalist environment where the pupil can practice like playing a game. The idea is to emphasize the scope of a computer by involving the pupil or user to act as the programmer with it, expressing ideas and exploring correctness of them. There is no scope for learning algorithmic but the use is allowed. M2000 is not a tool for heavy calculations, or heavy programming stuff of things, it is not a language for production. M2000 is an interpreter and allow some simplifications for helping not for disturbing or shocking the pupil with overdose of libraries and version systems.
+M2000 is a try and proposal for this kind of software. You are welcome to get the idea and improve it. I would like to see something better. Maybe already exist such a nice software, and maybe there are a few differences. So a study for language aspects is always preferable for developers. So this is the second use for M2000, a point to study.
+
+### Dual Vocabulary and basics about structure
+
+M2000 has Greek and English commands. Save and Load UTF-8 text files with extension .gsb and can be scrambled by default key or by user key. There is no compiled version. A file may have one of function, module, class and some or no inline commands. A program run by calling a module by name. We can load temporary code selecting specific set of functions and modules (maybe with same names). We can load bitmaps and we can play music writing scores in background. Code has a minimal structure and some commands may have variants. 
+
+The motto for M2000 is "think and find", think and find the proper command, or a way to use more commands. It is a mental exercise. 
+
+**Identifiers**
+Variable names must have a letter first and then may have  "_" and ".", "[", "]" inside, numbers and any character. Characters  "%" "$" "(" "%(" "$(" can be used as the last one to indicate Integer Variable, String Variable, Array, Integer Array, String Array. Any identifier used to return string must have $.
+
+**Basic types**
+
+Double, Single, Currency. Decimal, Long (32bit), Integer (16bit), Boolean, String (need $ at end of identifier), Integer Variables as named variables (need % at the end of identifier) may have a Double, or a Single, a Currency or a Decimal, and perform a rounding to .5 when store a value, so a 1.5 became 2 and a -1.5 became -2. We can use Long and Integer types in normal variable names (without %) works with rounding to integer part. So if A is a long type variable then A=1.5 get 1. So there is a difference between integer numeric types and integer type variables.
+
+Division 5/2 return 2.5. By default 5 and 3 are double values. There is a Div operator to perform integer division. So 5 div 2 return 2, and 5 div 1.5 return 3.
+
+Strings are BSTR strings, can be very large, and may have binary data, may have one byte per character or two bytes, depends of how we write/read them. Normally we use UTF16-LE, to read/write them, using INPUT/PRINT statements.
+
+      a$=str$("alfa")
+      print len(a$)=2  ' 2 words
+      a$=str$("alf")
+      print len(a$)=1.5  ' one and a half words
+
+
+**Other types**
+
+**Document** (a string in paragraphs), Long (32 bit), **structures** (with unions and make buffers of them in memory), Auto Arrays, Constants and Enumerations, Inventories, Stacks, Events, Groups, Structures.
+
+**Long** type is a kind of a special type because we can change any variable to long.So if A is a double then Long A make A a Long type (converting number to long). Evaluator process overflow raising error.
+
+**Auto Arrays** are like tuples so A=(1,2,3,4) and B=("a",1,"b",2). They have inner functions, for sum, max, min, slice, filter, pos, val, rev, map and fold, using through container (a pointer to them, in a variable or an array or as return from a function): 
+
+      B=("a",1,"b",2) : Print  B#Max$()="b", B#Max()=2
+
+We can alter a value or more in one statement using Return B, 0:="aa",2:="bb"
+
+A (,) is an empty auto array, a (1,) is one item auto array.
+
+      A=(1,2,3,4)
+      A+=10
+      Print A  ' 11 12 13 14
+
+tuple may link to normal array interface using a Link statement
+      link a to a()
+      print a(0)=11d
+      dim a(8)  ' redim preserving values, so we add 4 items (with empty values)
+      stock a(0) keep 4, a(4)  ' copy from a(0) to a(4)  4 items
+      print a ' 11 12 13 14 11 12 13 14
+      print a#max()=100, a()#max()=100  ' True True
+
+To insert an item in an array, we have to use dim to add items and move items using a stock statement. We can use Stack objects which are linked lists, so we can insert items without moving items.
+
+      a=(1,2,3)  ' continue the example before
+      print a()   ' 1 2 3   a() is a reference to a, and can't change reference.
+      append a, ("a","b", ("a1", "a2"))
+      print a#val(5)#val$(1)="a2"
+      return a#val(5), 1:="a2new"
+      print a#val(5)#val$(1)="a2new"
+
+We can link to a a string type array, to get the proper inteface
+
+      link a to a$()
+      print a$(5)(1)="a2new"
+
+We can get a pointer from a#val(5)
+
+      b=a(5)  ' or b=a#val(5)
+      link b to b$()
+      b$(1)="erased"
+      print a#val(5)#val$(1)="erased"
+
+We can define constants (local and global constants), and we can define its type also. Write this example in a module, so from CLI write Edit a and press enter, then copy these lines, and press Esc. Now type a and press enter to execute module a.
+
+      const alfa as single=1.45
+      print type$(alfa)="Constant"
+      global a1=alfa`
+      print type$(a1)="Single"
+      set a1=a1**2     ' in a module a1 type stay as is, in CLI a1 change to double, set send to CLI this line of code
+      print type$(a1)="Double"
+      global a2=alfa
+      print type$(a2)="Single"
+      a2<=a2^2      ' ^ or ** for power,  <= to assign value to global, else we get a new local variable
+      print type$(a2)="Single"
+
+We can define enumerations, defining a type and members. The type can be used for type checking for arguments.
+
+      Enum Numbers {zero, one, two, three, five}
+      a=zero  ' define a as Numbers with value zero
+      a=one+two
+      Print Eval$(a) ="five", a=5, a=five
+      Try {
+            a=a+a
+      }
+      Print Error$  ' Wrong type, there is no 10 in Numbers 
+
+**Inventories** are lists with keys or keys and values. keys can be number (any type) or strings. Values can be any type, including arrays, pointer to arrays, inventories, stacks. They have fast append, delete, find, but order isn't preserved. We can sort using text or numeric (text and numbers inside text as numbers). There is a variant as Inventory Queue which get double keys, preserve order, preserve order in sort, but we can delete only from the end, and we find always the first from the end when two keys are same.
+
+      Inventory Old ="ten":=10,"twenty":=20
+      Inventory AnyData = 1:="One","2":=2, "arr":=(1,"2",3), 100:=Old
+      Print AnyData$(1)="One", AnyData$("1")="One"
+      Print AnyData(2)=2, AnyData("2")=2
+      Print Array(AnyData("arr"),0)=1, Array$(AnyData("arr"),1)="2"
+      Print AnyData(100)("ten")=10
+      Print Len(AnyData)=3, Type$(AnyData)="Inventory"
+
+We can Append values using Append, and we can change values using Return. So Return Old, "ten":=10@ change the value to 10 decimal (from 10 double), or Return Anydata, "2":=Anydata("2")+1 increment "2" element by one.
+
+Variables with Inventories are pointers to Inventories. So if A=AnyData, then A=Old just make A to point to Old. If no pointer point to an inventory then this erased. The same hold for auto arrays, and pointers to arrays, and for pointers to stacks (type of stack). Inventories, Arrays, Stacks are the data containers.
+
+**Arrays** may have one of two interface (although the term not used elsewhere in M2000, we use it for arrays). A normal array defined with DIM statement, with a name with Parentheses. So **Dim A(1 to 10)** make an array with 10 item of empty type (can be used as Zero, double type also).  A p=A() make p a pointer to A(). A pointer may change what points, so a **p=(1,2,3)** make p to point to an auto array. The interface has to do with operators. A p++ add one to all items in array if they are numeric. A A(1)++ add one only to item 1. Also we can pass by reference an item of an array with parenthesis, using internal a copy in-copy out mechanism (copy to a temp variable, make a reference to this variable, then at the exit copy from temp variable to array item - if exist else we get an error).
+
+Arrays can freely redim (with preserve) and change dimensions too. We can use negative numbers for indexes. A Dim A(10) make a 10 element array with the current base (0 is the default base). A Dim Base 1, A(10) make only for A() the base to 1. A Dim A(2 to 11) make a 10 element array from 2. Array dimensions can be up to 10. For each dimension we can define specific base (using the start number to end number syntax).
+
+A A()=B() (we have to make A() and B() before) is a copy. A A()=p is a copy too (when p is a pointer to array). A p=A() just make p to point to A(). We can use Link p to NewName() so p and NewName() are the two interfaces for the same array (NewName() is just a reference to p,and cannot change to reference to anything else, so a change to value of NewName() as array refelect p also).
+
+We can use CAR(), CDR() and CONS() on arrays, to get the first element as one item array, all except first and we can combine a list of arrays.
+
+
+**Stacks** are objects too,with variables as pointers to stacks. We can push to top (using stack as LIFO), using Push or use Data to append to the end (using stack as FIFO). We can do the both. We can shift items, or shift back, one ore more, as is or in reverse. We can drop from top, we can make copies, we can cut some from top or from bottom to an new stack. We can use index number (one based) to address items. We can use Return to return values to specific items (same statement used for Arrays and Inventories, and some other objects).
+
+      a=stack:=1,"a",2,"b"
+
+We can change current stack to an object stack for a block of code (at the exit current stack get the old one). Current stack isn't an return stack, is always a stack which we can pass values in calls or immediate. A module call another module passing own stack but a function in an expression use always new stack (with values of arguments, or an empty stack). For this example use a module, say a, using edit a, press enter, copy these lines, press Esc and write a and press enter.
+
+       a=stack:=1,"a",2,"b"
+       print len(a)=4
+       stack a {
+            read a1, a2$  ' read top two values
+            print a1=1, a2$="a"
+            data a1, a2$  ' append two values to bottom of stack
+      }
+      print a  ' 2 b 1 a
+      stack a {shift 1, -stack.size}  ' rotate items
+      print a  ' a 1 b 2
+      stack a {Push 0 :Data "c" } ' add 0 as top item, "c" as bottom item
+      print a  ' 0 a 1 b 2 c
+      b=stack up a, 2     ' split a  2 items to b, b is a new stack object
+      print b  ' 0 a
+      print a ' 1 b 2 c
+      c=stack down a, 3   ' split a from 3rd to c
+      print a ' 1 b
+      print c ' 2 c
+      return a,1:=stackitem(a,1)+1, 2:=stackitem$(a,2)+" new"
+      print a ' 2 b new
+      d=(b,a, c)  ' stack objects can in any container and in group objects 
+      Print stackitem(d#val(0), 1)=0 ' true
+      stack d#val(1) {
+            stack   ' display stack    2 "b new"
+      }
+      dim g()  
+      g()=array(a)  'move itemts to  an array
+      print g(0)=2, len(a)=0, len(d#val(1))=0
+      print a is d#val(1)   ' true, they have the same pointer.
+
+
+
+**Events** are objects with a list of functions to call as a variable, we can add new or we can drop functions. We have to define the signature, for the type of variable (not the type of value of variable), and if it passed by value or by reference (we have to use & before name to indicate by reference pass)
+
+	event beta {
+		read k, &times
+		function {
+			print "default call, value ="; k
+			times++
+		}
+	}
+	counter=0
+	call event beta, 100, &counter
+	print counter=1
+	function delta {
+		read x, &y
+		print "from delta, value=";x**2
+		y+=2
+	}
+	event beta new &delta()
+	call event beta, 100, &counter
+	print counter=4
+	event beta hold
+	call event beta, 100, &counter   ' nothing happen
+	print counter=4 
+	event beta drop &delta()
+	event beta release
+	call event beta, 100, &counter  'only default call
+	print counter=5
+
+
+A **Lambda** Function is a fist citizen and can be used as returned value or we can assign another lambda function. In a assign to lambda we get a copy of it. Variables with Lambda functions are not pointers to objects, they are the objects. (A variable which hold a unique object). We can make references but these refer to original variables so a change of value, say we assign an new function means we assign to the original one.
+
+      Module StepByStep {
+            Function PermutationStep (a) {
+                  c1=lambda (&f, a) ->{
+                        =car(a)
+                        f=true
+                  }
+                  m=len(a)
+                  c=c1
+                  while m>1 {
+                        c1=lambda c2=c,p, m=(,) (&f, a) ->{
+                              if len(m)=0 then m=a
+                              =cons(car(m),c2(&f, cdr(m)))
+                              if f then f=false:p++:  m=cons(cdr(m), car(m)) : if p=len(m) then p=0 : m=(,):: f=true
+                        }
+                        c=c1  
+                        m--    
+                  }
+                  =lambda c, a (&f) -> {
+                        =c(&f, a)
+                  }
+            }
+            k=false
+            StepA=PermutationStep((1,2,3,4))
+            while not k {
+                       Print StepA(&k) 
+            }
+            k=false
+            StepA=PermutationStep((100,200,300))
+            while not k {
+                       Print StepA(&k) 
+            }
+            k=false
+            StepA=PermutationStep(("A", "B", "C", "D"))
+            while not k {
+                       Print StepA(&k) 
+            }
+            k=false
+            StepA=PermutationStep(("DOG", "CAT", "BAT"))
+            while not k {
+                       Print StepA(&k) 
+            }      
+      }
+      StepByStep
+
+Another example
+
+      Module Checkit3 {
+            Class Quick {
+            Private:
+                  partition=lambda-> {
+                        Read &A(), p, r : i = p-1 : x=A(r)
+                        For j=p to r-1 : If .LE(A(j), x) Then i++:Swap A(i),A(j)
+                        Next j : Swap A(i+1), A(r) :  Push  i+2, i 
+                  }
+            Public:
+                  LE=Lambda->Number<=Number
+                  Module ForStrings {
+                        .partition<=lambda-> {
+                              Read &A$(), p, r : i = p-1 : x$=A$(r)
+                              For j=p to r-1 : If A$(j)<= x$ Then i++ : Swap A$(i),A$(j)
+                              Next j : Swap A$(i+1), A$(r) : Push i+2, i
+                        }
+                  }
+                  Function quicksort {
+                        Read ref$
+                        do 
+                              loop : If Stackitem() >= Stackitem(2) Then 
+                              Drop 2  
+                              \\ if  empty then Break else continue  
+                                                 \\ because is hidden  if empty then {Break} else continue
+                               \\ but here 
+                               if  empty then
+                                     exit 
+                              else
+                                    continue
+                              end if
+                              end if
+                              over 2,2 : call .partition(ref$) :shift 3 
+                        always
+                  }
+            }
+            Quick=Quick()
+            Dim A(10)<<Random(50, 100)
+            Print A()
+            Call Quick.quicksort(&A(), 0, Len(A())-1)
+            Print A()
+            Quick=Quick()
+            Function join$(a$()) {
+                  n=each(a$(), 1, -2)
+                  k$=""
+                  while n {
+                        overwrite k$, ".", n^:=array$(n)
+                  }
+                  =k$
+            }
+            Stack New {
+                        Data "1.3.6.1.4.1.11.2.17.19.3.4.0.4" , "1.3.6.1.4.1.11.2.17.19.3.4.0.1", "1.3.6.1.4.1.11150.3.4.0.1"
+                        Data "1.3.6.1.4.1.11.2.17.19.3.4.0.10", "1.3.6.1.4.1.11.2.17.5.2.0.79", "1.3.6.1.4.1.11150.3.4.0"
+                        Dim Base 0, arr(Stack.Size)
+                        i=0 : While not Empty {Let arr(i)=piece$(letter$+".", ".") : i++ }
+            }
+            \\ change comparison function
+            Quick.LE=lambda (a, b)->{
+                  Link a, b to a$(), b$()
+                   def i=-1
+                   do {
+                         i++
+                   } until a$(i)="" or b$(i)="" or a$(i)<>b$(i)
+                   If b$(i)="" Then =a$(i)="":Exit
+                   If a$(i)="" Then =true:Exit
+                   =val(a$(i))<=val(b$(i))
+            }
+            Call Quick.quicksort(&arr(), 0, Len(arr())-1)
+            For i=0 to len(arr())-1 {
+                  Print join$(arr(i))
+            }
+            \\ Fresh load
+            Quick=Quick()
+            Quick.ForStrings
+            Dim A$()
+            A$()=("one","two", "three","four", "five")
+            Print A$()
+            Call Quick.quicksort(&A$(), 0, Len(A$())-1)
+            Print A$()
+      }
+      Checkit3
+
+
+
+**Groups** are groups of members, and each member can be anything from above, including other groups, properties, operators, and thre specific members: a remove member, a value member and a set member. Groups are value types and we can use Class which are functions which may have a specific constructor, and some members only to be a part for the initial object before the object returned by the class function. Members can be private, public or class (can't copied). We can use pointers to groups, as extra. Except of using Event members to fire events, we can use light events when defined named groups WithEvents. These events have no signature and called with the same scope from where the group defined, using static functions. Event variables hold references to functions so this list can be changed dynamically.
+
+We can define groups to return a value or and set a value, or we can define operators so with either plan we can use them in expressions. A group which return a string has to defined with a $ in name, and interpreter make another without it to access other members (we can't use two times $ in an identifier)
+
+
+**SuperClass**
+
+A Superclass is a group which may have unique members, and when defined keep all members private. When we make a new variable using superclass we make a new group with same members like the superclass except those which are defined as unique, plus a pointer to superclass. So from this group and other defined from same superclass we can access the SuperClass object and all unique and public members. Inner groups of a group may have a superclass or not, so maybe a group have more than one super class. Using SuperClass is not for inheritance purpose, but for making some groups to access common properties and methods. A Superclass can't have a Superclass.
+
+
+**Inheritance**
+When in a named group assign another group then we get a merge of them. Common members change value, and new members added. We can assign a inner group with another group and get that group with new members too. We can define some modules/functions as final so from merge these didn't change. Using another merge we get multiple inheritance. We can also use SuperClass if we want to have access to unique members of Superclass. A merge always set the merging Superclass to the final group. We may have two or more identical but with different state superclass, using only unique members, and we can change the superclass of a group to access the state we prefer.
+
+
+**Modules, Functions, Subs**
+
+A module is the basic type like a procedure. We can change definition dynamic. A module make a namespace, and may have other modules, functions, subs. We can't call something outside this module, except it is a global one. Also we can't call something inner in inner modules/functions. We call a module using its name only, passing parameters by value, or by name, or by reference. We can't call its name from inside, because this name is not an inner name. For recursion we have to use Call. Also modules can be called using CALL
+
+      Module Alfa {
+            Read x=10, y=20
+            Print x*y
+      }
+      Alfa     ' 200
+      Alfa %y=100   '1000
+      Alfa 1, 2 '2
+      Alfa ,30 '300
+
+We can specify types with starting value, and these can be optional:
+
+      Module Alfa (x as long=10, y  as double=20) {
+            Print x*y
+      }
+
+or We can specify types without be optional, space between name and open parenthesis can be removed:
+
+      Module Alfa(x as long, y  as double) {
+            Print x*y
+      }
+
+Or without types (infer from the call):
+
+      Module Alfa(x, y) {
+            Print x*y
+      }
+
+
+A parameter variable must get a value otherwise we get an error. We can read arguments in steps:
+
+      Module Alfa {
+            Read x
+            if x>10 Then {Read y,z=3} Else Read z, y=3
+            Print x*y-x*z
+      }
+      Alfa 5,2,3   ' 5
+      Alfa 15,2,3 ' -15
+      Alfa 5,2  ' - 4   last is optional, maybe is z or y
+      Alfa 15,2 '-15
+
+When we call a module we pass a stack of values. We read values from that stack to arguments. We can pass back values too.
+
+      Module Add(x, y) {
+                  Push x+y
+      }
+      Add 2,3
+      Print Number=5
+      Add 3,4
+      Read X : Print X=7
+
+Stack of values passed as is (with parameters from call as the top items). Interpreter didn't check the types and the number of values before call. Checking always done in the Read statement. A Module Alfa(x,y) {} is a Module Alfa {Read x,y}
+
+
+
+A function is like a module, and can be used in expressions or using CALL like modules. When we use CALL a non zero return value raise error. We can avoid this using CALL VOID to drop any value before the error checking. Functions are two types, the standard and the lambda. The lambda function has a function and a list of closures. Closures are copies of variables/arrays, and have scope only to the function, and all recursive calls of it.
+
+      Function I_have_value(x) {
+            =x**2
+      }
+      Function Use_me_as_a_module(x) {
+            Print x
+      }
+      Print I_have_value(I_have_value(3))=81
+      Call Use_me_as_a_module(4)
+      Module ByRef(&a()) {
+            Print a(a(3))
+      }
+      ByRef &I_have_value()  ' 81
+      z=10
+      \\ closure is a copy
+      m=lambda z (x)-> {
+            z++
+            =x+z
+      }
+      Print m(m(3))=26, z=10
+      Print m(0)=13 '  now closure z=14
+      \\ m in n is a closure, a copy of m
+      n=lambda m (x)->m(x)+m(x-1)
+      Print n(3)=32
+      Print m(0)=14 ' now closure z=15
+      ByRef &m()
+      Print m(0)=17
+Functions have own stack of values, except for the first call 
+
+
+A Sub is a part of a module/function and have same scope from the caller module/function. So from a sub we can use any identifier of module. We can define local variables to shadow same identifiers using Local. All subs have to be at the end of the code of module/function, or in the code from the top module (the global one) which the source belong (here function put5 get the sub from the caller site, because caller and function are from same text:
+
+      Function put5(x, a) {
+            if x>0 then Data a : call put5(x-1, a)
+            PrintStackNumbers()
+      }
+      Call put5(4, 100)
+      Function put5(x, a) {
+            if x>0 then Data a : Push a, x-1 :restart
+            PrintStackNumbers()
+      }      
+      Call put5(4, 101)
+      Sub PrintStackNumbers()
+            While Not Empty { Print Number}
+      End Sub
+
+Functions can change definition. Subs can't change.
+
+      Module FastM2000 {
+            plaintext$="TOBEORNOTTOBEORTOBEORNOT"
+            Function encodeLZW$(i$) {
+                  Def long c, d, i, l, o$, w$
+                  Inventory dict
+                  For i = 0 to 255 {Append dict , Chr$(i):=i}
+                  l = i
+                  i = 1
+                  w$ = LEFT$(i$,1)
+                  Repeat{
+                        d = 0
+                        Repeat {
+                              c = d
+                              IF i > Len(i$) Then Exit
+                              if exist(dict, w$) Then { 
+                                    d=eval(dict)
+                              } Else  Append dict, w$:=l: Exit
+                              if d<l Then i += 1 : w$ += Mid$(i$, i, 1)  
+                        } Until d >= l
+                        l += 1 : w$ = Right$(w$, 1)
+                        o$ += Chr$(c Mod 256) + Chr$(c div 256)
+                  } Until i >= Len(i$)
+                  = o$
+            }
+            encodeLZW$ = encodeLZW$(plaintext$)
+            
+            Document Doc$={ Lempel-Ziv-Welch (LZW) compression
+            }
+            For i = 1 to Len(encodeLZW$) STEP 2
+                    Doc$= Str$(Asc(Mid$(encodeLZW$,i)) + 256*Asc(Mid$(encodeLZW$,i+1)))
+            Next i
+            insert to 2,1  Doc$=""  ' remove first space
+            
+            Doc$={
+            }+"Compression ration:"+str$((len(encodeLZW$) div 2)/len(encodeLZW$)*100, " ##")+{%
+            }
+            Function decodeLZW$(i$) {
+                  Def c, i, l, o$, t$, w$
+                  Inventory Dict
+                  For i = 0 to 255 {Append dict , i:=chr$(i)}
+                  l = i
+                  c = Asc(i$) + 256*Asc(Mid$(i$,2))
+                  w$ = dict$(c)
+                  o$ = w$
+                  IF Len(i$) < 4 Then = o$
+                  For i = 3 to Len(i$) STEP 2 {
+                        c = Asc(Mid$(i$,i)) + 256*Asc(Mid$(i$,i+1))
+                        IF c < l Then {
+                              t$ = dict$(c)
+                        } Else t$ = w$ + LEFT$(w$,1)
+                        o$ += t$
+                        Append dict, l:=w$ + LEFT$(t$,1)
+                        l += 1 : w$ = t$
+                  }
+                  = o$
+            }
+            Doc$=decodeLZW$(encodeLZW$)+{
+            }
+            Clipboard Doc$
+            Report Doc$
+      }
+      FastM2000
+      
+
+
+**Threads**
+
+We can make threads in modules/functions to run at some interval. These threads erased at the exit of the module/function. There are two plans, the sequential plan and the concurrent plan, to choose before we use them (by default the sequential plan is chosen). Threads share same scope of module, but have own stack of values and static variables. Each thread has a number and using this number we can hold, set interval, erase or execute statements out of order (using stack and static variables). Threads can be run while user forms and controls send events. A thread run in own execution object, but is not running in a real process thread. All threads are managed from an internal task manager, in M2000 Environment. Threads can call subs too.
+
+
+**Global vs Local Variables**
+
+M2000 is both a dynamic and static scope language. Local variables have precedence from global variables. To assign a new value to a global value, in a module or a function, we have to use <=, because = make a local one.
+
+      Global a=10
+      Function Global G(b) {
+          =b+a
+      }
+      Function X(a) {
+          a+=100
+          =G(a)
+      }
+      Function X1(b) {
+          Global a=20
+          =G(b)
+      }
+      Function X2(b, &a()) {
+          Global a=20
+          =a(b)
+      }
+      Print X(3)=113
+      Print X1(3)=23
+      Print X2(3,&X())=123
+      Print a=10
+
+
+**Static Variables**
+
+We can make simple variables as static to current execution object (not arrays or objects). That means if a module is a global one and can be called from two different execution objects then for each caller we get unique set of static variables. Static variables initialized using a Static statement, which skip initialization if static variable exist. We can use Clear from the Caller before the call to clear all static variables for all modules/functions which at that moment this module call. So the static variables may initialized again. We can pass by reference a static variable (using a copy in copy out method, same with array items).
+      
+**Type Inference**
+
+10 is a double, 10~ is a single, 10@ is a decimal, 10# is a currency, 10& is a long, 10% is an integer. When we define a variable by assigning a value get the type also. A local variable can't change type except it is a long value, or it is an object.
+
+
+**Arrays Of Groups**
+
+We can make arrays initializing with a group value by using a named group or a class function. These arrays make common functions and modules of group, and these members can't be change (only temporary). Normally using groups in arrays or other containers save not only the data but the code also.
+
+
+**COM Object**
+
+Internal Gui Forms and Controls. We can make arrays of Forms and Arrays of Controls. Events from GUI change signature depending of the object, if it is a member of a control's array, an a member of a form's array.
+
+      Declare alfa form
+      With alfa,"sizable", true, "visible" as visible, "left" as mleft, "top" as mtop
+      Method alfa, "show"      ' we leave on parameter so it is 0, means non modal
+      Function alfa.click() {
+            Print "You click me"
+      }
+      while  visible {
+            Print  mleft, mtop
+            refresh
+            if keypress(32) then mtop=0
+      }
+      Declare alfa Nothing
+
+
+
+External COM (we can declare them WithEvents to use Events).
+Event functions are like subs, have the same scope of the module where we defined them, but as functions they can change code.edit edied
+
+      Module UsingStatementSpeech {
+            Volume 100
+            Speech "This is an example of speech synthesis."
+      }
+      UsingStatementSpeech
+      Module UsingEvents {
+            Declare WithEvents sp "SAPI.SpVoice"
+            That$="This is an example of speech synthesis."
+            EndStream=False
+            Function sp_Word {
+                  Read New &StreamNumber, &StreamPosition, &CharacterPosition, &Length
+                  Rem: Print StreamNumber, StreamPosition, CharacterPosition, Length
+                  Print Mid$(That$, CharacterPosition+1, Length);" ";
+                  Refresh
+            }
+            Function sp_EndStream {
+                  Print
+                  Refresh
+                  EndStream=True
+            }
+            Const  SVEStartInputStream = 2
+            Const  SVEEndInputStream = 4
+            Const  SVEVoiceChange = 8
+            Const  SVEBookmark = 16
+            Const  SVEWordBoundary = 32
+            Const  SVEPhoneme = 64
+            Const  SVESentenceBoundary = 128
+            Const  SVEViseme = 256
+            Const  SVEAudioLevel = 512
+            Const  SVEPrivate = 32768
+            Const  SVEAllEvents = 33790
+            
+            Const SVSFDefault = 0&
+            Const SVSFlagsAsync = 1&
+            Const SVSFPurgeBeforeSpeak=2&
+            
+            With sp, "EventInterests", SVEWordBoundary+SVEEndInputStream
+            Method sp, "Speak", That$, SVSFlagsAsync
+            While Not EndStream {Wait 10}
+      }
+      UsingEvents
+
+**Structures**
+Structures are for buffers, the memory blocks we can define. We can use bytes, unsigned integer, unsigned long, double,single, string (2 and 1 bytes character), and pointers to strings (which environment handle allocation/ deallocation automatic).
+
+
+**Syntax of M2000**
+
+Language use curly brackets, lexical and dynamic scope (through the use of Global/Local). Curly brackets used also for string literals to include multiple lines. Interpreter and syntax color of internal editor find which type is any block of curly brackets.
+
+There is no main module to execute a program. A program contain a list of modules/functions (each module may contain some other modules/functions/subs), and one statement at least to start a module. Also in a module/function we can load a library (loading in a memory cache, for reloading purposes), with modules/functions.
+
+We can use numbers in lines, or labels (in clean lines without commands)
+
+Identifiers can be in any case, except those used in labels and for types (the internal types and the enumeration types).
+
+We can use GOTO and GOSUB RETURN like in BASIC, but jumps are kept inside modules/functions. Goto also perform an exit form a loop if label is not in the loop. Numbers can be used in Then/Else clause as Goto number
+
+      For i=1 to 10 {
+            z=0
+            10 Print i
+            z++
+            if z<5 then 10
+      }
+
+Also there are On Goto and On Gosub statements.
+
+**Run a program**
+
+In a file (can be in UTF8, or in UTF16 LE or BE, and in Ansi) we copy this and save it as hello.gsb. So now we can execute by clicking (we have to tell to OS which program run it, so we have to find m2000.exe once)
+
+      Module Global Hello {
+            Show
+            Print "Hello World"
+            Wait 10000
+      }
+      Hello
+      End
+
+Another way is to open the M2000.exe, then write Edit Hello, then past only one line Print "Hello World" then press Esc and write Hello to execute this module. You can use Save hello to save it. You can use New to clear loaded modules. Now you can use Load hello to load it. To produce the above program as is, we have place all lines to Hello, and then we have to save it using save hello, "Hello : End".
+
+Also we can use Edit "hello.gsb" and place the above code or if the file exist we can apply modifications. Pressing Esc we make the save automatic. We can use Shift F12 to abort the changes.
+
+
+
+### Environment of M2000
+
+There is a UserControl, in M2000 Environment, that make some nice widgets, and form the Gui of M2000. We can make any text resolution in console (is text-graphics console) with a simple command like Form 80,48 we make a 80 columns by 48 lines text (and also we can print non proportional text and proportional). All commands for text and lines can be used for printing also. All dialog forms are sizable (we can drag the right down corner and form not only resized but change size of letters too).
+
+
+A simple guide to find the start of program:
+
+First in Visual Basic 6 we set fonts for editor a Greek one (so we read English and Greek letters). Then we load M2000.vbp
+
+From  Mod_Text.bas find Sub Main at line 2424 (or near by), and from 2606 look the first call to Form1.something where the system start to query any command in command line.
+
+George Karras
