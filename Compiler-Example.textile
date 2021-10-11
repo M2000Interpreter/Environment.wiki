@@ -764,7 +764,7 @@ bc. Module CompilerExample {
 	Refresh
 	Print "Lexical Analyzer" : Refresh
 	lexical_analyzer
-	Print "Syntaxl Analyzer" : Refresh
+	Print "Syntax Analyzer" : Refresh
 	syntax_analyzer
 	Print "Code Generator" : Refresh
 	CodeGenerator
