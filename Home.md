@@ -1,4 +1,4 @@
-# Welcome to the Version9 wiki!
+# Welcome to the M2000 Environment wiki!
 
 Source for M2000 Interpreter/Environment need Visual Basic 6 is required (written using the Enterprise Edition, although no special features are used from that edition).
 
