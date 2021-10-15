@@ -1,4 +1,4 @@
-You can read this [M2000paper.pdf](https://github.com/M2000Interpreter/Version9/blob/master/M2000paper.pdf). This pdf included in [M2000 Setup file](https://github.com/M2000Interpreter/Version9/blob/master/M2000language.exe).
+You can read this [M2000paper.pdf](https://drive.google.com/file/d/1pHBjLVeaGkyMhyyfvXyvh42cJ3njY7wa). This pdf included in [M2000 Setup file from google drive](https://drive.google.com/file/d/1hjEO6XvAu-l7TTwPYmPEkZZrxAXPtA41/view).
 <div>
 <div dir="ltr"><br />
 <h4><strong>Interactive Mode</strong></h4>
