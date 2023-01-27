@@ -35,7 +35,7 @@ Strings are BSTR strings, can be very large, and may have binary data, may have 
       print len(a$)=1.5  ' one and a half words
 
 
-###Objects in M2000
+### Objects in M2000
 
 **Document**
 
