@@ -11,17 +11,22 @@ M2000 has Greek and English commands. Save and Load UTF-8 text files with extens
 
 The motto for M2000 is "think and find", think and find the proper command, or a way to use more commands. It is a mental exercise. 
 
+### Language
+
 **Identifiers**
-Variable names must have a letter first and then may have  "_" and ".", "[" (if it is start symbol), "]" (if the start symbol is "[") inside, numbers and any character. Characters (suffixes)  "%" "$" "(" "%(" "$(" can be used as the last one to indicate Integer Variable, String Variable, Array, Integer Array, String Array, and from version 12, a[123] and a[12][13] are for new type of arrays. String variables/functions may have or not suffix $ (Version 12). 
 
-**Basic types**
+Variable names must have a letter (any letter from Unicode) first and then may have  "_" and ".", "[" (if it is start symbol), "]" (if the start symbol is "[") inside, numbers and any character. Characters (suffixes)  "%" "$" "(" "%(" "$(" can be used as the last one to indicate Integer Variable, String Variable, Array, Integer Array, String Array, and from version 12, a[123] and a[12][13] are for new type of arrays. String variables/functions may have or not suffix $ (Version 12). 
 
-Value types for variables: Double, Single, Currency, Decimal, Long Long (64bit), Long (32bit), Integer (16bit), Boolean, String, Object, Variant (can be anything). Integer Type Variables (using suffix %) may have any numeric type value and Interpreter perform a rounding to .5  (School Rounding) when store a value, so a 1.5 became 2 and a -1.5 became -2.
+**Basic data types**
+
+Data value types for variables: Double, Single, Currency, Decimal, Long Long (64bit), Long (32bit), Integer (16bit), Boolean, String, Object, Variant (can be anything). Integer Type Variables (using suffix %) may have any numeric type value and Interpreter perform a rounding to .5  (School Rounding) when store a value, so a 1.5 became 2 and a -1.5 became -2.
 
 **Default Literal Numeric Type**
+
 Division 5/2 return 2.5. By default 5 and 3 are double values. There is a Div operator to perform integer division. So 5 div 2 return 2, and 5 div 1.5 return 3, also double type values.
 
 **Strings**
+
 Strings are BSTR strings, can be very large, and may have binary data, may have one byte per character or two bytes, depends of how we write/read them. Normally we use UTF16-LE, to read/write them, using INPUT/PRINT statements. Function Len used for objects too (where a count/length property/method exist)
 
       a$=str$("alfa")
@@ -30,9 +35,11 @@ Strings are BSTR strings, can be very large, and may have binary data, may have 
       print len(a$)=1.5  ' one and a half words
 
 
-**Other types**
+###Objects in M2000
 
-**Document** (a string in paragraphs), Long (32 bit), **structures** (with unions and make buffers of them in memory), Auto Arrays, Constants and Enumerations, Inventories, Stacks, Events, Groups, Structures. Statement Document upgrade a string to document object. Use only variables with suffix $ for this type of objects. Also we can upgrade specific item in an array (variant type) with suffix $ on name. The operator = append to document. There are many statements to insert lines, to find strings, to do load/save/merge documents. See help Documents  (from the internal help system on M2000 Environment)
+**Document**
+
+Document (a string in paragraphs). Statement Document upgrade a string to document object. Use only variables with suffix $ for this type of objects. Also we can upgrade specific item in an array (variant type) with suffix $ on name. The operator = append to document. There are many statements to insert lines, to find strings, to do load/save/merge documents. See help Documents  (from the internal help system on M2000 Environment)
 
 Dim a$(10)
 Document a$(3)
@@ -40,8 +47,16 @@ a$(3)="alfa"
 a$(3)="..."
 ? a$(3)="alfa..."
 
+**structures and buffers**
 
-**Auto Arrays** are like tuples so A=(1,2,3,4) and B=("a",1,"b",2). They have inner functions, for sum, max, min, slice, filter, pos, val, rev, map and fold, using through container (a pointer to them, in a variable or an array or as return from a function): 
+Buffer is a memory area linked to an object. So we can pass this object among this memory area.
+
+Structures (with unions). This used with buffers.
+
+
+**Auto Arrays**
+
+Auto arrays are like tuples so A=(1,2,3,4) and B=("a",1,"b",2). They have inner functions, for sum, max, min, slice, filter, pos, val, rev, map and fold, using through container (a pointer to them, in a variable or an array or as return from a function): 
 
       B=("a",1,"b",2) : Print  B#Max$()="b", B#Max()=2
 
@@ -87,6 +102,10 @@ We can get a pointer from a#val(5)
       b$(1)="erased"
       print a#val(5)#val$(1)="erased"
 
+**Constants**
+
+Constants are objects in M2000 which return values, but can't assign value (no operator work on it for changing value).
+
 We can define constants (local and global constants), and we can define its type also. Write this example in a module, so from CLI write Edit a and press enter, then copy these lines, and press Esc. Now type a and press enter to execute module a.
 
       const alfa as single=1.45
@@ -100,7 +119,22 @@ We can define constants (local and global constants), and we can define its type
       a2<=a2^2      ' ^ or ** for power,  <= to assign value to global, else we get a new local variable
       print type$(a2)="Single"
 
+We can use a global constant by using this (assuming we have before this: global const globalOne=100)
+
+      global const globalOne=100
+      
+      module Inner {
+            const globalOne  ' if we comment this line we get 600
+            try {
+                  globalOne = 500  ' always Interpreter prefer to make local variables
+            }
+            print  globalOne
+      }
+      Inner
+
+
 **Numeric Enumarates**
+
 We can define enumerations, defining a type and members. The type can be used for type checking for arguments. Version 12 allow different numeric types.
 
       Enum Numbers {zero, one, two, three, five}
@@ -126,6 +160,7 @@ Mixed numeric type constants (suffix # for currency, suffix && for long long)
 
 
 **String Enumaretions**
+
 Version 12 can define string enumerates.
 
       Enum NumberNames {zero="Μηδέν", one="Ένα", two="Δύο", three="Τρία", five="Πέντε"}
@@ -138,7 +173,9 @@ Version 12 can define string enumerates.
 
 
 
-**Inventories** are lists with keys or keys and values. keys can be number (any type) or strings. Values can be any type, including arrays, pointer to arrays, inventories, stacks. They have fast append, delete, find, but order isn't preserved. We can sort using text or numeric (text and numbers inside text as numbers). There is a variant as Inventory Queue which get double keys, preserve order, preserve order in sort, but we can delete only from the end, and we find always the first from the end when two keys are same.
+**Inventories**
+
+Inventories are lists with keys or keys and values. keys can be number (any type) or strings. Values can be any type, including arrays, pointer to arrays, inventories, stacks. They have fast append, delete, find, but order isn't preserved. We can sort using text or numeric (text and numbers inside text as numbers). There is a variant as Inventory Queue which get double keys, preserve order, preserve order in sort, but we can delete only from the end, and we find always the first from the end when two keys are same. (also Queue used for literals of inventory queue, like List for list for the standard inventories)
 
       Inventory Old ="ten":=10,"twenty":=20
       // using literal form to place a list
@@ -157,7 +194,9 @@ We can Append values using Append, and we can change values using Return. So Ret
 
 Variables with Inventories are pointers to Inventories. So if A=AnyData, then A=Old just make A to point to Old. If no pointer point to an inventory then this erased. The same hold for auto arrays, and pointers to arrays, and for pointers to stacks (type of stack). Inventories, Arrays, Stacks are the data containers.
 
-**Arrays** may have one of two interface (although the term not used elsewhere in M2000, we use it for arrays). A normal array defined with DIM statement, with a name with Parentheses. So **Dim A(1 to 10)** make an array with 10 item of empty type (can be used as Zero, double type also).  A p=A() make p a pointer to A(). A pointer may change what points, so a **p=(1,2,3)** make p to point to an auto array. The interface has to do with operators. A p++ add one to all items in array if they are numeric. A A(1)++ add one only to item 1. Also we can pass by reference an item of an array with parenthesis, using internal a copy in-copy out mechanism (copy to a temp variable, make a reference to this variable, then at the exit copy from temp variable to array item - if exist else we get an error).
+**Arrays**
+
+Arrays may have one of two interfaces. A normal array defined with DIM statement, with a name with Parentheses. So **Dim A(1 to 10)** make an array with 10 item of empty type (can be used as Zero, double type also).  A p=A() make p a pointer to A(). A pointer may change what points, so a **p=(1,2,3)** make p to point to an auto array. The interface has to do with operators. A p++ add one to all items in array if they are numeric. A A(1)++ add one only to item 1. Also we can pass by reference an item of an array with parenthesis, using internal a copy in-copy out mechanism (copy to a temp variable, make a reference to this variable, then at the exit copy from temp variable to array item - if exist else we get an error).
 
 Arrays can freely redim (with preserve) and change dimensions too. We can use negative numbers for indexes. A Dim A(10) make a 10 element array with the current base (0 is the default base). A Dim Base 1, A(10) make only for A() the base to 1. A Dim A(2 to 11) make a 10 element array from 2. Array dimensions can be up to 10. For each dimension we can define specific base (using the start number to end number syntax).
 
@@ -165,16 +204,68 @@ A A()=B() (we have to make A() and B() before) is a copy. A A()=p is a copy too 
 
 We can use CAR(), CDR() and CONS() on arrays, to get the first element as one item array, all except first and we can combine a list of arrays.
 
+**Array Types**
 
-**Stacks** are objects too,with variables as pointers to stacks. We can push to top (using stack as LIFO), using Push or use Data to append to the end (using stack as FIFO). We can do the both. We can shift items, or shift back, one ore more, as is or in reverse. We can drop from top, we can make copies, we can cut some from top or from bottom to an new stack. We can use index number (one based) to address items. We can use Return to return values to specific items (same statement used for Arrays and Inventories, and some other objects).
+From version 12 we can define types (with overflow control):
+
+      dim alfa(10) as long long=100, beta(1 to 4, -2 to 2) as string="ok"
+      alfa(3)++
+      print alfa(3), type$(alfa(3))="Long Long"
+      beta(1, -2)+="..."
+      print beta(1, -2), type$(beta(1, -2))="String"
+
+**Array Variables - New type from version 12**
+
+Using name of type before identifier we can define variables (or change to that type if variable exist), and we can make one or two dimension arrays. These arrays are not flat, the two dimension is an array of array. Each row can be expanded as we wish. We can't reduce it. Start from 0 always, and a definition of a[5] make 6 items. Without using object we can't alter the object type for m(pointers for lists/stacks/mArrays are the same type internal as data containers).
+
+      long a=100,b,c, d[99]  ' has 100 long values
+      print a=100, type$(a)="Long"
+      object m=d
+      print len(m)=100, type$(m)="RefArray"
+      object m=(1,2,3,4,5)
+      print len(m)=5, type$(m)="mArray"
+      double a  ' we can change the type from here
+      print a=100, type$(a)="Double"
+
+An example for arrays:
+
+      long long a[10]=100
+      string b[3][4]="ok"
+      a[2]++
+      print a[2], type$(a[2])="Long Long"
+      b[0][0]+="..."
+      print b[0][0], type$(b[0][0])="String"
+
+Auto adjust for sizes and dimensions.
+
+      Integer delta[0]  ' has one item of integer 16bit
+      delta[10]=40 ' 40 is double and converted to integer, also we have now 11 items
+      ' now we adjust array to two dimensions:
+      ' the first placed at row 0
+      
+      delta[3][100]=100
+      print delta[0][10]=40
+      print Len(delta)=4
+      print Len(delta[0])=11
+      print Len(delta[1])=0
+      print Len(delta[2])=0
+      print Len(delta[3])=101
+      delta[3][100]+=500
+      print delta[3][100]=600
+
+The delta is a pointer to this type of array. the delta[] is a pointer of a copy.
+
+**Stacks**
+
+Stacks are objects too, with variables as pointers to stacks. We can push to top (using stack as LIFO), using Push or use Data to append to the end (using stack as FIFO). We can do the both. We can shift items, or shift back, one ore more, as is or in reverse. We can drop from top, we can make copies, we can cut some from top or from bottom to an new stack. We can use index number (one based) to address items. We can use Return to return values to specific items (same statement used for Arrays and Inventories, and some other objects).
 
       a=stack:=1,"a",2,"b"
 
 We can change current stack to an object stack for a block of code (at the exit current stack get the old one). Current stack isn't an return stack, is always a stack which we can pass values in calls or immediate. A module call another module passing own stack but a function in an expression use always new stack (with values of arguments, or an empty stack). For this example use a module, say a, using edit a, press enter, copy these lines, press Esc and write a and press enter.
 
-       a=stack:=1,"a",2,"b"
-       print len(a)=4
-       stack a {
+      a=stack:=1,"a",2,"b"
+      print len(a)=4
+      stack a {
             read a1, a2$  ' read top two values
             print a1=1, a2$="a"
             data a1, a2$  ' append two values to bottom of stack
@@ -204,7 +295,9 @@ We can change current stack to an object stack for a block of code (at the exit 
 
 
 
-**Events** are objects with a list of functions to call as a variable, we can add new or we can drop functions. We have to define the signature, for the type of variable (not the type of value of variable), and if it passed by value or by reference (we have to use & before name to indicate by reference pass)
+**Events**
+
+Events are objects with a list of functions to call as a variable, we can add new or we can drop functions. We have to define the signature, for the type of variable (not the type of value of variable), and if it passed by value or by reference (we have to use & before name to indicate by reference pass)
 
 	event beta {
 		read k, &times
@@ -232,8 +325,9 @@ We can change current stack to an object stack for a block of code (at the exit 
 	call event beta, 100, &counter  'only default call
 	print counter=5
 
+**Lambda**
 
-A **Lambda** Function is a fist citizen and can be used as returned value or we can assign another lambda function. In a assign to lambda we get a copy of it. Variables with Lambda functions are not pointers to objects, they are the objects. (A variable which hold a unique object). We can make references but these refer to original variables so a change of value, say we assign an new function means we assign to the original one.
+A Lambda Function is a first citizen (high order function) and can be used as returned value or we can assign another lambda function. In a assign to lambda we get a copy of it. Variables with Lambda functions are not pointers to objects, they are the objects. (A variable which hold a unique object). We can make references but these refer to original variables so a change of value, say we assign an new function means we assign to the original one.
 
       Module StepByStep {
             Function PermutationStep (a) {
@@ -364,9 +458,14 @@ Another example
 
 
 
-**Groups** are groups of members, and each member can be anything from above, including other groups, properties, operators, and thre specific members: a remove member, a value member and a set member. Groups are value types and we can use Class which are functions which may have a specific constructor, and some members only to be a part for the initial object before the object returned by the class function. Members can be private, public or class (can't copied). We can use pointers to groups, as extra. Except of using Event members to fire events, we can use light events when defined named groups WithEvents. These events have no signature and called with the same scope from where the group defined, using static functions. Event variables hold references to functions so this list can be changed dynamically.
+**Group - User defined Object**
+
+Groups objects are groups of members, and each member can be anything from above, including other groups, properties, operators, and three specific members: a remove member, a value member and a set member. Groups are value types and we can use Class which are functions which may have a specific constructor, and some members only to be a part for the initial object before the object returned by the class function. Members can be private, public or class (can't copied). We can use pointers to groups, as extra. Except of using Event members to fire events, we can use light events when defined named groups WithEvents. These events have no signature and called with the same scope from where the group defined, using static functions. Event variables hold references to functions so this list can be changed dynamically.
 
 We can define groups to return a value or and set a value, or we can define operators so with either plan we can use them in expressions. A group which return a string has to defined with a $ in name, and interpreter make another without it to access other members (we can't use two times $ in an identifier)
+
+
+
 
 
 **SuperClass**
