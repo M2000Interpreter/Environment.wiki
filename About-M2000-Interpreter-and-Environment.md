@@ -12,15 +12,17 @@ M2000 has Greek and English commands. Save and Load UTF-8 text files with extens
 The motto for M2000 is "think and find", think and find the proper command, or a way to use more commands. It is a mental exercise. 
 
 **Identifiers**
-Variable names must have a letter first and then may have  "_" and ".", "[", "]" inside, numbers and any character. Characters  "%" "$" "(" "%(" "$(" can be used as the last one to indicate Integer Variable, String Variable, Array, Integer Array, String Array. Any identifier used to return string must have $.
+Variable names must have a letter first and then may have  "_" and ".", "[" (if it is start symbol), "]" (if the start symbol is "[") inside, numbers and any character. Characters (suffixes)  "%" "$" "(" "%(" "$(" can be used as the last one to indicate Integer Variable, String Variable, Array, Integer Array, String Array, and from version 12, a[123] and a[12][13] are for new type of arrays. String variables/functions may have or not suffix $ (Version 12). 
 
 **Basic types**
 
-Double, Single, Currency. Decimal, Long (32bit), Integer (16bit), Boolean, String (need $ at end of identifier), Integer Variables as named variables (need % at the end of identifier) may have a Double, or a Single, a Currency or a Decimal, and perform a rounding to .5 when store a value, so a 1.5 became 2 and a -1.5 became -2. We can use Long and Integer types in normal variable names (without %) works with rounding to integer part. So if A is a long type variable then A=1.5 get 1. So there is a difference between integer numeric types and integer type variables.
+Value types for variables: Double, Single, Currency, Decimal, Long Long (64bit), Long (32bit), Integer (16bit), Boolean, String, Object, Variant (can be anything). Integer Type Variables (using suffix %) may have any numeric type value and Interpreter perform a rounding to .5  (School Rounding) when store a value, so a 1.5 became 2 and a -1.5 became -2.
 
-Division 5/2 return 2.5. By default 5 and 3 are double values. There is a Div operator to perform integer division. So 5 div 2 return 2, and 5 div 1.5 return 3.
+**Default Literal Numeric Type**
+Division 5/2 return 2.5. By default 5 and 3 are double values. There is a Div operator to perform integer division. So 5 div 2 return 2, and 5 div 1.5 return 3, also double type values.
 
-Strings are BSTR strings, can be very large, and may have binary data, may have one byte per character or two bytes, depends of how we write/read them. Normally we use UTF16-LE, to read/write them, using INPUT/PRINT statements.
+**Strings**
+Strings are BSTR strings, can be very large, and may have binary data, may have one byte per character or two bytes, depends of how we write/read them. Normally we use UTF16-LE, to read/write them, using INPUT/PRINT statements. Function Len used for objects too (where a count/length property/method exist)
 
       a$=str$("alfa")
       print len(a$)=2  ' 2 words
@@ -30,9 +32,14 @@ Strings are BSTR strings, can be very large, and may have binary data, may have 
 
 **Other types**
 
-**Document** (a string in paragraphs), Long (32 bit), **structures** (with unions and make buffers of them in memory), Auto Arrays, Constants and Enumerations, Inventories, Stacks, Events, Groups, Structures.
+**Document** (a string in paragraphs), Long (32 bit), **structures** (with unions and make buffers of them in memory), Auto Arrays, Constants and Enumerations, Inventories, Stacks, Events, Groups, Structures. Statement Document upgrade a string to document object. Use only variables with suffix $ for this type of objects. Also we can upgrade specific item in an array (variant type) with suffix $ on name. The operator = append to document. There are many statements to insert lines, to find strings, to do load/save/merge documents. See help Documents  (from the internal help system on M2000 Environment)
 
-**Long** type is a kind of a special type because we can change any variable to long.So if A is a double then Long A make A a Long type (converting number to long). Evaluator process overflow raising error.
+Dim a$(10)
+Document a$(3)
+a$(3)="alfa"
+a$(3)="..."
+? a$(3)="alfa..."
+
 
 **Auto Arrays** are like tuples so A=(1,2,3,4) and B=("a",1,"b",2). They have inner functions, for sum, max, min, slice, filter, pos, val, rev, map and fold, using through container (a pointer to them, in a variable or an array or as return from a function): 
 
@@ -48,10 +55,11 @@ A (,) is an empty auto array, a (1,) is one item auto array.
 
 tuple may link to normal array interface using a Link statement
       link a to a()
-      print a(0)=11d
+      print a(0)=11
       dim a(8)  ' redim preserving values, so we add 4 items (with empty values)
       stock a(0) keep 4, a(4)  ' copy from a(0) to a(4)  4 items
       print a ' 11 12 13 14 11 12 13 14
+      a(0)=100
       print a#max()=100, a()#max()=100  ' True True
 
 To insert an item in an array, we have to use dim to add items and move items using a stock statement. We can use Stack objects which are linked lists, so we can insert items without moving items.
@@ -62,8 +70,12 @@ To insert an item in an array, we have to use dim to add items and move items us
       print a#val(5)#val$(1)="a2"
       return a#val(5), 1:="a2new"
       print a#val(5)#val$(1)="a2new"
+      print a(3)="a"  ' version 12 a() return string too
+      a(3)+="..." ' version 12
+      print "a..."=a(3) and a(3)="a..." ' version 12
+      print a(3) ~ "a*"     ' version 12
 
-We can link to a a string type array, to get the proper inteface
+We can link to a a string type array, to get the proper interface
 
       link a to a$()
       print a$(5)(1)="a2new"
@@ -88,26 +100,58 @@ We can define constants (local and global constants), and we can define its type
       a2<=a2^2      ' ^ or ** for power,  <= to assign value to global, else we get a new local variable
       print type$(a2)="Single"
 
-We can define enumerations, defining a type and members. The type can be used for type checking for arguments.
+**Numeric Enumarates**
+We can define enumerations, defining a type and members. The type can be used for type checking for arguments. Version 12 allow different numeric types.
 
       Enum Numbers {zero, one, two, three, five}
       a=zero  ' define a as Numbers with value zero
-      a=one+two
+      a=one + two
       Print Eval$(a) ="five", a=5, a=five
       Try {
             a=a+a
       }
       Print Error$  ' Wrong type, there is no 10 in Numbers 
 
+Mixed numeric type constants (suffix # for currency, suffix && for long long)
+
+      Enum Numbers2 {constA=123456789123.4567#, constB=0x7FFF_FFFF_FFFF_FFFF&&}
+      z=constA
+      Print type$(z)="Numbers2", z=123456789123.4567#
+      currency k=constA
+      Print type$(k)="Currency"
+      zz=ConstB
+      Print type$(zz)="Numbers2", zz
+      long long kk=ConstB
+      Print type$(kk)="Long Long", kk
+
+
+**String Enumaretions**
+Version 12 can define string enumerates.
+
+      Enum NumberNames {zero="Μηδέν", one="Ένα", two="Δύο", three="Τρία", five="Πέντε"}
+      value1=zero
+      Print value1="Μηδέν", len(value1)=0, value1=zero, type$(value1)="NumberNames"
+      value1++
+      Print value1="Ένα", len(value1)=1, value1=one, type$(value1)="NumberNames"
+      value1="Τρία" ' place a literal and Interpreter check if it is a valid value and pick the one from enum
+      Print value1="Τρία", len(value1)=3, value1=three, type$(value1)="NumberNames"
+
+
+
 **Inventories** are lists with keys or keys and values. keys can be number (any type) or strings. Values can be any type, including arrays, pointer to arrays, inventories, stacks. They have fast append, delete, find, but order isn't preserved. We can sort using text or numeric (text and numbers inside text as numbers). There is a variant as Inventory Queue which get double keys, preserve order, preserve order in sort, but we can delete only from the end, and we find always the first from the end when two keys are same.
 
       Inventory Old ="ten":=10,"twenty":=20
-      Inventory AnyData = 1:="One","2":=2, "arr":=(1,"2",3), 100:=Old
+      // using literal form to place a list
+      AnyData=List:= 1:="One","2":=2, "arr":=(1,"2",3), 100:=Old
       Print AnyData$(1)="One", AnyData$("1")="One"
       Print AnyData(2)=2, AnyData("2")=2
       Print Array(AnyData("arr"),0)=1, Array$(AnyData("arr"),1)="2"
+      Print Array(AnyData("arr"),1)="2" ' this works from Version 12
+      AnyData("arr")(1)="OK"
+      Print Array(AnyData("arr"),1)="OK"
+      Print AnyData("arr")(1)="OK"
       Print AnyData(100)("ten")=10
-      Print Len(AnyData)=3, Type$(AnyData)="Inventory"
+      Print Len(AnyData)=4, Type$(AnyData)="Inventory"
 
 We can Append values using Append, and we can change values using Return. So Return Old, "ten":=10@ change the value to 10 decimal (from 10 double), or Return Anydata, "2":=Anydata("2")+1 increment "2" element by one.
 
