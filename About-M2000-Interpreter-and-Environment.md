@@ -1030,60 +1030,57 @@ Event functions are like subs, have the same scope of the module where we define
 
 > Another one example which use controls
 
-    Declare Form1 Form
-    Layer Form1 { Cls 7
-    	Move scale.x/2, scale.y/2
-    	Pen 14 { Circle Fill 14, 100, 0.5}
-    	w=scale.x
-     }
-    Declare Edit1 EditBox Form Form1
-    Declare Text1 TextBox Form Form1
-    Method Edit1, "move",1000,1000,w-2000,2000
-    Method Text1, "move",1000,3600,w-2000,600
-    With Edit1, "Text",{Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-}
-    TextBox Handle:
-    Use ctrl + left or right arrow, for moving fast skipping words and spaces. You can paste text with Ctrl+V, but without merging, the old text replaced with the new one. You can't get a copy.
-    }, "ScrollKeyUpDown", True
-    With Text1, "MaxCharLength", 100
-    Method Edit1,"TextViewOnly"
-    Method Edit1, "Transparent"
-    Method Edit1, "Colors", 15, 15
-    Method Text1, "Transparent"
-    Method Text1, "Colors", 15,15
-    m=1 : s=1
-    Function Form1.Unload {
-    	read new &ok
-    	If mm<>0 then thread mm erase : mm=0:ok=true     
-    }
-    Layer Form1 {
-    	gradient 7,0
-    	hold
-    	Thread {
-    		{
-    			Release
-    			Pen 0 { Circle Fill 0, m*100, 0.5}
-    			m+=s
-    			If m>=60 then
-    				pen random(1,4)
-    				s-!
-    			Else.If m<2 then
-    				s-!
-    				pen random(1,4)
-    			End If
-    			\\		refresh 5000
-    			method Form1, "RefreshAll"
-    		}
-    	} as mm interval 1000/24
-    }
-    With Form1, "TitleBarColor",#aaaa88, "TitleTextColor",14, "TitleIconColor",#eeeeee
-    Method Form1, "TransparentTitle"
-    Method Form1, "Show", 1
-    Threads Erase
-    Declare Form1 Nothing
+        Declare Form1 Form
+        Layer Form1 { Cls 7
+        	Move scale.x/2, scale.y/2
+        	Pen 14 { Circle Fill 14, 100, 0.5}
+        	w=scale.x
+         }
+        Declare Edit1 EditBox Form Form1
+        Declare Text1 TextBox Form Form1
+        Method Edit1, "move",1000,1000,w-2000,2000
+        Method Text1, "move",1000,3600,w-2000,600
+        With Edit1, "Text",{Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum
+        TextBox Handle:
+        Use ctrl + left or right arrow, for moving fast skipping words and spaces. You can paste text with Ctrl+V, but without merging, the old text replaced with the new one. You can't get a copy.
+        }, "ScrollKeyUpDown", True
+        With Text1, "MaxCharLength", 100
+        Method Edit1,"TextViewOnly"
+        Method Edit1, "Transparent"
+        Method Edit1, "Colors", 15, 15
+        Method Text1, "Transparent"
+        Method Text1, "Colors", 15,15
+        m=1 : s=1
+        Function Form1.Unload {
+        	read new &ok
+        	If mm<>0 then thread mm erase : mm=0:ok=true     
+        }
+        Layer Form1 {
+        	gradient 7,0
+        	hold
+        	Thread {
+        		{
+        			Release
+        			Pen 0 { Circle Fill 0, m*100, 0.5}
+        			m+=s
+        			If m>=60 then
+        				pen random(1,4)
+        				s-!
+        			Else.If m<2 then
+        				s-!
+        				pen random(1,4)
+        			End If
+        			\\		refresh 5000
+        			method Form1, "RefreshAll"
+        		}
+        	} as mm interval 1000/24
+        }
+        With Form1, "TitleBarColor",#aaaa88, "TitleTextColor",14, "TitleIconColor",#eeeeee
+        Method Form1, "TransparentTitle"
+        Method Form1, "Show", 1
+        Threads Erase
+        Declare Form1 Nothing
+        
 
 **Use of external COM objects**
 
