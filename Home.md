@@ -23,7 +23,7 @@ Also in installation file there is the info.gsb file (Also a utf-8 text file) wi
 > 
 > **load info**
 > 
-> (press F1 to save it to user folder, also set the current folder to user folder)
+> (press F1 to save it to user folder, also this set automatic the current folder to user folder)
 
 July 17, 2020
 
