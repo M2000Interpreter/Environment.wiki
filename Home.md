@@ -8,7 +8,7 @@ Source for M2000 Interpreter/Environment need Visual Basic 6 is required (writte
 Check [Compile Code](https://github.com/M2000Interpreter/Environment/wiki/Welcome-to-the-M2000-Version-9.0-wiki)
 
 ### For binaries
-Dependencies:  Windows XP and later. Optional Access2007 runtime. System language can be anything, the final program, the M2000 Environment, is Unicode aware. There is no use of VB6 controls. Dialogues and User Forms (GUI) constructed with one user control capable of creating buttons, textboxes, lists, comboboxes, and Editboxes. Layout for all controls is the same in the OS used. Also the Environment is dpi aware (play in any dpi setting), and multi monitor setting.
+Dependencies:  Windows XP and later. Optional Access2007 runtime. System language can be anything, the final program, the M2000 Environment, is Unicode aware. There is no use of VB6 controls (the application use PictureBox, WEbBrowser, and user controls). Dialogues and User Forms (GUI) constructed with one user control capable of creating buttons, textboxes, lists, comboboxes, and Editboxes. Layout for all controls is the same in the OS used. Also the Environment is dpi aware (play in any dpi setting), and multi monitor setting. Version 12 have some user controls, to be used at will, and can use external controls.
 
 The Environment can be run many times (theoretically 50 times). So we can run a m2000.exe with a program and we can use another m2000.exe to edit a new program. Programs are modules and each environment can load many modules. To run a module we simply use its name (there is no Run statement). Use End to exit from environment. A program may run by clicking if we set the m2000.exe to open it. When a program includes the run statement (the name of the module) we start it without showing the console environment unless we use it by statements (perhaps we use GUI or we want silent execution). We can use the **Show** statement in out code to open the console at out will. Running m2000.exe always open the console in a magenta background and yellow text. We can change this using Settings statement which open dialogue Settings.
 
@@ -27,7 +27,7 @@ Also in installation file there is the info.gsb file (Also a utf-8 text file) wi
 When I want to edit/insert key/data to help file, I use the mdb file, using a program from Info file CHANGEHELP. Then another program MAKEHELP (From same Info file) create the new dat file. There are two programs: EXPORTHELP and EXPORTHELPNEW, the first one use the mdb file, the second one use the dat file, and we can select the Greek or the English records to written in a text file. Greek records are 595 and the EXPORTHELPNEW save and open the greekhelpfile.doc. Word 365 ask for encoding, it is UTF-8. This file has data for 266 pages A4. The English export has data for 298 pages A4.
 
 
-July 17, 2020
+February 1, 2023
 
 George Karras
 
