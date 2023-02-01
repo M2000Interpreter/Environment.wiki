@@ -51,13 +51,13 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
 
 > Buffer is a memory area linked to an object. So we can pass this object among this memory area.
 
-     buffer clear alfa as byte*100`
-     return alfa, 0:=0xAA, 3:=0xBB`
-     print eval(alfa,0)=0xAA`
-     print eval(alfa,0 as long)=0xBB0000AA`
-     ' 0xBB0000AA  is unsigned value (type currency), 0xBB0000AA& is the signed one (type long)`
-     a=eval$(alfa) ' copy as string`
-     print len(a), asc(mid$(a, 1 as byte))=0xAA, asc(mid$(a, 4 as byte))=0xBB`
+     buffer clear alfa as byte*100
+     return alfa, 0:=0xAA, 3:=0xBB
+     print eval(alfa,0)=0xAA
+     print eval(alfa,0 as long)=0xBB0000AA
+     ' 0xBB0000AA  is unsigned value (type currency), 0xBB0000AA& is the signed one (type long)
+     a=eval$(alfa) ' copy as string
+     print len(a), asc(mid$(a, 1 as byte))=0xAA, asc(mid$(a, 4 as byte))=0xBB
 
 > Structures (with unions). This used with buffers.
 
@@ -98,7 +98,7 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
       print a ' 11 12 13 14 11 12 13 14
       a(0)=100
       print a#max()=100, a()#max()=100  ' True True
-
+> 
 > To insert an item in an array, we have to use dim to add items and move items using a stock statement. We can use Stack objects which are linked lists, so we can insert items without moving items.
 
       a=(1,2,3)  ' continue the example before
@@ -127,12 +127,12 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
 **Constants**
 
 > Constants are objects in M2000 which return values, but can't assign value (no operator work on it for changing value).
-
+> 
 > We can define constants (local and global constants), and we can define its type also. Write this example in a module, so from CLI write Edit a and press enter, then copy these lines, and press Esc. Now type a and press enter to execute module a.
 
       const alfa as single=1.45
       print type$(alfa)="Constant"
-      global a1=alfa`
+      global a1=alfa
       print type$(a1)="Single"
       set a1=a1**2     ' in a module a1 type stay as is, in CLI a1 change to double, set send to CLI this line of code
       print type$(a1)="Double"
@@ -192,7 +192,6 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
       Print value1="Ένα", len(value1)=1, value1=one, type$(value1)="NumberNames"
       value1="Τρία" ' place a literal and Interpreter check if it is a valid value and pick the one from enum
       Print value1="Τρία", len(value1)=3, value1=three, type$(value1)="NumberNames"
-
 
 **Inventories**
 
@@ -393,95 +392,226 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
       }
       StepByStep
 
-> Another example
+> Another example using Class Quick and a member of that class as lambda function
 
-      Module Checkit3 {
-            Class Quick {
-            Private:
-                  partition=lambda-> {
-                        Read &A(), p, r : i = p-1 : x=A(r)
-                        For j=p to r-1 : If .LE(A(j), x) Then i++:Swap A(i),A(j)
-                        Next j : Swap A(i+1), A(r) :  Push  i+2, i 
-                  }
-            Public:
-                  LE=Lambda->Number<=Number
-                  Module ForStrings {
-                        .partition<=lambda-> {
-                              Read &A$(), p, r : i = p-1 : x$=A$(r)
-                              For j=p to r-1 : If A$(j)<= x$ Then i++ : Swap A$(i),A$(j)
-                              Next j : Swap A$(i+1), A$(r) : Push i+2, i
-                        }
-                  }
-                  Function quicksort {
-                        Read ref$
-                        do 
-                              loop : If Stackitem() >= Stackitem(2) Then 
-                              Drop 2  
-                              \\ if  empty then Break else continue  
-                                                 \\ because is hidden  if empty then {Break} else continue
-                               \\ but here 
-                               if  empty then
-                                     exit 
-                              else
-                                    continue
-                              end if
-                              end if
-                              over 2,2 : call .partition(ref$) :shift 3 
-                        always
-                  }
-            }
-            Quick=Quick()
-            Dim A(10)<<Random(50, 100)
-            Print A()
-            Call Quick.quicksort(&A(), 0, Len(A())-1)
-            Print A()
-            Quick=Quick()
-            Function join$(a$()) {
-                  n=each(a$(), 1, -2)
-                  k$=""
-                  while n {
-                        overwrite k$, ".", n^:=array$(n)
-                  }
-                  =k$
-            }
-            Stack New {
-                        Data "1.3.6.1.4.1.11.2.17.19.3.4.0.4" , "1.3.6.1.4.1.11.2.17.19.3.4.0.1", "1.3.6.1.4.1.11150.3.4.0.1"
-                        Data "1.3.6.1.4.1.11.2.17.19.3.4.0.10", "1.3.6.1.4.1.11.2.17.5.2.0.79", "1.3.6.1.4.1.11150.3.4.0"
-                        Dim Base 0, arr(Stack.Size)
-                        i=0 : While not Empty {Let arr(i)=piece$(letter$+".", ".") : i++ }
-            }
-            \\ change comparison function
-            Quick.LE=lambda (a, b)->{
-                  Link a, b to a$(), b$()
-                   def i=-1
-                   do {
-                         i++
-                   } until a$(i)="" or b$(i)="" or a$(i)<>b$(i)
-                   If b$(i)="" Then =a$(i)="":Exit
-                   If a$(i)="" Then =true:Exit
-                   =val(a$(i))<=val(b$(i))
-            }
-            Call Quick.quicksort(&arr(), 0, Len(arr())-1)
-            For i=0 to len(arr())-1 {
-                  Print join$(arr(i))
-            }
-            \\ Fresh load
-            Quick=Quick()
-            Quick.ForStrings
-            Dim A$()
-            A$()=("one","two", "three","four", "five")
-            Print A$()
-            Call Quick.quicksort(&A$(), 0, Len(A$())-1)
-            Print A$()
-      }
-      Checkit3
+	Module Universal_QuickSort {
+		const yellow=14, cyan=11
+		Class Quick {
+		Private:
+			module quicksort (&a()) {
+				do If Stackitem()>=Stackitem(2) Then Drop 2:if  empty then exit else continue
+					over 2,2
+					Read p, r : i = p-1 : x=a(r)
+					For j=p to r-1:If .LE(a(j), x) Then i++:Swap a(i),a(j) //: print "Swap",
+					Next j : Swap a(i+1), a(r) :  Push  i+2, i:shift 3 //: print "Swap": print a()
+				always
+			}
+		Public:
+			// a and b can be strings or numbers
+			LE=Lambda (a, b)->a<=b
+			// this is final, we can't change it
+			Function Final Sort(&a(), a_min, a_max){
+				stack new {
+					.quicksort &a(), a_min, a_max
+				}
+			}
+		}
+		print("Numeric Sort")
+		Quick=Quick()
+		Dim a(10)<<Random(50, 100)
+		print "", a()#str$(", ")
+		Call Quick.Sort(&a(), 0, Len(a())-1)
+		result()
+		print "", a()#str$(", ")
+		print("OIDS, object identifiers SORT")
+		Quick=Quick()
+		integer i
+		Stack New {
+			Data "1.3.6.1.4.1.11.2.17.19.3.4.0.4" , "1.3.6.1.4.1.11.2.17.19.3.4.0.1"
+			Data "1.3.6.1.4.1.11150.3.4.0.1", "1.3.6.1.4.1.11150.3.4.0"
+			Data "1.3.6.1.4.1.11.2.17.19.3.4.0.10", "1.3.6.1.4.1.11.2.17.5.2.0.79"
+			Dim arr(0 to Stack.Size-1)
+			While not Empty
+				arr(i)=piece$(letter$, ".")
+				i++
+			End While
+		}
+		/ change comparison function
+		// Version 12 can make comparisons with strings in a() and b()
+		// a and b are pointer to array
+		// so we link to a() and b()
+		// if we use (a(), b()) we get copies of whatever array have in stack
+		// so here we don't want copies.
+		// We can use until Val(a(i))<>Val(b(i)) if numbers may have leading zeroes
+		Quick.LE=lambda (a as array, b as array)->{
+			Link a, b to a(), b()
+			long i, k=min.data(len(a), len(b))-1
+			
+			do i++:if i>k then exit
+			when a(i)=b(i)
+			If i>=len(b) Then =i>=len(a):Exit
+			If i>=len(a) Then =true:Exit
+			=Val(a(i))<=Val(b(i))
+		}
+		For i=0 to len(arr())-1
+			print "", arr(i)#str$(".")
+		Next
+		result()
+		Call Quick.Sort(&arr(), 0, Len(arr())-1)
+		For i=0 to len(arr())-1
+			print "", arr(i)#str$(".")
+		Next
+		print("String Sort")
+		Quick=Quick()
+		Dim a$()
+		a$()=("one","two", "three","four", "five")
+		print "", a$()
+		Call Quick.Sort(&a$(), 0, Len(a$())-1)
+		result()
+		print "", a$()
+		Enum Language {English=0, Greek}
+		Enum(English)
+		Enum(Greek)
+		italic:print : print "press any key":italic
+		push key$:drop
+		end
+		sub Enum(a)
+			if a=English then
+				print("Sort string enumarates (english version)")
+				Local num: Enum num {one="one",two="two", three="three",four="four", five="five"}
+			else
+				print("Sort string enumarates (greek version)")
+				Local num: Enum num {one="ένα",two="δύο", three="τρία",four="τέσσερα", five="πέντε"}
+			end if
+			Local a()
+			a()=(five, three, one, two, four)
+			local Quick=Quick()
+			Quick.LE=lambda (a, b)->len(a)<len(b)
+			print "", a()#str$(", ")
+			Call Quick.Sort(&a(), 0, Len(a$())-1)
+			result()
+			print "", a()#str$(", ")
+		end sub
+		sub print(a$)
+			print:bold:Pen yellow {print a$}:bold: print
+		end sub
+		sub result()
+			print:bold:Pen cyan {print "Result:"}:bold
+		end sub
+	}
+	const white=15, black=0, tabwidth=6, formatprint$=""
+	Cls black
+	Back {Cls black}
+	Bold 0
+	Pen white
+	form 68, 56
+	Print $(formatprint$,tabwidth)
+	Double: Bold
+	Print "Universal QuickSort"
+	Normal: Bold
+	Print
+	Universal_QuickSort
+	
 
 
 
 **Group - User defined Object**
 
 > Groups objects are groups of members, and each member can be anything from above, including other groups, properties, operators, and three specific members: a remove member, a value member and a set member. Groups are value types and we can use Class which are functions which may have a specific constructor, and some members only to be a part for the initial object before the object returned by the class function. Members can be private, public or class (can't copied). We can use pointers to groups, as extra. Except of using Event members to fire events, we can use light events when defined named groups WithEvents. These events have no signature and called with the same scope from where the group defined, using static functions. Event variables hold references to functions so this list can be changed dynamically.
-> 
+
+    class Shape {
+    private:
+        super.X, super.Y
+        Function super.toString$(a=10) {
+            ="Shape(" + str$(.super.X,"") + ", " + str$(.super.Y,"") + ")"
+        }
+    public:
+           Module final setPosition (px, py) {
+               .super.X <= px
+               .super.Y <= py
+           }
+            Function toString$() {
+            =.super.toString$()
+        }
+    }
+    class MoveShape {
+          Module MoveRelative(xr, yr) {
+                .super.X+=xr
+                .super.Y+=yr
+          }
+    }
+    class Circle as MoveShape as Shape {
+    private:
+        radius
+    public:
+        Module setRadius (r) {
+            .radius <= r
+        }
+        Function toString$() {
+            = .super.toString$() + ": Circle(" + str$(.radius,"") + ")"
+        }
+    }
+    
+    class Rectangle as MoveShape  as Shape {
+    private:
+        height, width
+    public:
+          Module MoveLeftSide (p as *Rectangle) {
+          \\ for same type objects private members are like public
+               for This, p {
+                   .super.X<=..super.X+..width
+                   .super.Y<=..super.Y
+               }
+          }
+        module setDimensions (h,w) {
+            .height <= h
+            .width <= w
+        }
+        Function toString$() {
+           = .super.toString$() + ": Rectangle(" + str$(.height,"") + " x " + str$(.width,"") + ")"
+        }
+    }
+    c =Circle()
+    r = Rectangle()
+    
+    r.setPosition 1, 2
+    r.setDimensions 50, 50
+    c.setPosition 3, 4
+    c.setRadius 10
+    Print r.tostring$()
+    Print c.tostring$()
+    r.MoveRelative 100,100
+    c.MoveRelative -50,-50
+    Print r.tostring$()
+    Print c.tostring$()
+    
+    Report  {
+    	wokring with pointers like in c++
+    	pointers in M2000 are objects, so null pointer (pc->0&) isn't a zero, but an empty Group (object)
+    	the pointer() function without parameter reurn the Null object
+    	}
+    pc->circle()
+    pr->rectangle()
+    pr=>setPosition 1, 2
+    pr=>setDimensions 50, 50
+    pc=>setPosition 3, 4
+    pc=>setRadius 10
+    Print pr=>tostring$()
+    Print pc=>tostring$()
+    
+    For pr, pc {
+    	.MoveRelative 100,100
+    	..MoveRelative -50,-50
+    	Print .tostring$()
+    	Print ..tostring$()
+    }
+    pr2->rectangle()
+    pr2=>SetDimensions 30, 30
+    pr2=>MoveLeftSide pr
+    Print pr2=>toString$()
+    pr2=pointer()
+    Print pr2 is type Null  ' return true
+
 > We can define groups to return a value or and set a value, or we can define operators so with either plan we can use them in expressions. A group which return a string has to defined with a $ in name, and interpreter make another without it to access other members (we can't use two times $ in an identifier)
 
 
@@ -565,7 +695,7 @@ M2000 is a try and proposal for this kind of software. You are welcome to get th
       Alfa 5,2  ' - 4   last is optional, maybe is z or y
       Alfa 15,2 '-15
 
-When we call a module we pass a stack of values. We read values from that stack to arguments. We can pass back values too.
+> When we call a module we pass a stack of values. We read values from that stack to arguments. We can pass back values too.
 
       Module Add(x, y) {
                   Push x+y
@@ -576,9 +706,7 @@ When we call a module we pass a stack of values. We read values from that stack 
       Read X : Print X=7
 
 > Stack of values passed as is (with parameters from call as the top items). Interpreter didn't check the types and the number of values before call. Checking always done in the Read statement. A Module Alfa(x,y) {} is a Module Alfa {Read x,y}
-
-
-
+>
 > A function is like a module, and can be used in expressions or using CALL like modules. When we use CALL a non zero return value raise error. We can avoid this using CALL VOID to drop any value before the error checking. Functions are two types, the standard and the lambda. The lambda function has a function and a list of closures. Closures are copies of variables/arrays, and have scope only to the function, and all recursive calls of it.
 
       Function I_have_value(x) {
@@ -612,7 +740,7 @@ When we call a module we pass a stack of values. We read values from that stack 
 
 **subs/simple functions**
 
-A Sub is a part of a module/function and have same scope from the caller module/function. So from a sub we can use any identifier of module. We can define local variables to shadow same identifiers using Local. All subs have to be at the end of the code of module/function, or in the code from the top module (the global one) which the source belong (here function put5 get the sub from the caller site, because caller and function are from same text:
+> A Sub is a part of a module/function and have same scope from the caller module/function. So from a sub we can use any identifier of module. We can define local variables to shadow same identifiers using Local. All subs have to be at the end of the code of module/function, or in the code from the top module (the global one) which the source belong (here function put5 get the sub from the caller site, because caller and function are from same text:
 
       Function put5(x, a) {
             if x>0 then Data a : call put5(x-1, a)
@@ -702,10 +830,9 @@ A Sub is a part of a module/function and have same scope from the caller module/
 
 > We can make threads in modules/functions to run at some interval. These threads erased at the exit of the module/function. There are two plans, the sequential plan and the concurrent plan, to choose before we use them (by default the sequential plan is chosen). Threads share same scope of module, but have own stack of values and static variables. Each thread has a number and using this number we can hold, set interval, erase or execute statements out of order (using stack and static variables). Threads can be run while user forms and controls send events. A thread run in own execution object, but is not running in a real process thread. All threads are managed from an internal task manager, in M2000 Environment. Threads can call subs too.
 
-
 **Global vs Local Variables**
 
-M2000 is both a dynamic and static scope language. Local variables have precedence from global variables. To assign a new value to a global value, in a module or a function, we have to use <=, because = make a local one.
+> M2000 is both a dynamic and static scope language. Local variables have precedence from global variables. To assign a new value to a global value, in a module or a function, we have to use <=, because = make a local one.
 
       Global a=10
       Function Global G(b) {
@@ -839,15 +966,15 @@ Event functions are like subs, have the same scope of the module where we define
 
 **Syntax of M2000**
 
-Language use curly brackets, lexical and dynamic scope (through the use of Global/Local). Curly brackets used also for string literals to include multiple lines. Interpreter and syntax color of internal editor find which type is any block of curly brackets.
-
-There is no main module to execute a program. A program contain a list of modules/functions (each module may contain some other modules/functions/subs), and one statement at least to start a module. Also in a module/function we can load a library (loading in a memory cache, for reloading purposes), with modules/functions.
-
-We can use numbers in lines, or labels (in clean lines without commands)
-
-Identifiers can be in any case, except those used in labels and for types (the internal types and the enumeration types).
-
-We can use GOTO and GOSUB RETURN like in BASIC, but jumps are kept inside modules/functions. Goto also perform an exit form a loop if label is not in the loop. Numbers can be used in Then/Else clause as Goto number
+> Language use curly brackets (there are versions of control structures without using brackets), lexical and dynamic scope (through the use of Global/Local). Curly brackets used also for string literals to include multiple lines. Interpreter and syntax color of internal editor find which type is any block of curly brackets.
+>
+> There is no main module to execute a program. A program contain a list of modules/functions (each module may contain some other modules/functions/subs), and one statement at least to start a module. Also in a module/function we can load a library (loading in a memory cache, for reloading purposes), with modules/functions. A file may have after modules/functions statements to execute so there we write the module which we want to run. All top level modules in a file which loaded first (not inside other module) are in global scope. 
+> 
+> We can use numbers in lines (max 5 digits, may have leading zeroes), or labels (in clean lines without commands) like start:
+> 
+> Identifiers can be in any case, except those used in labels and for types (the internal types and the enumeration types).
+> 
+> We can use GOTO and GOSUB RETURN like in BASIC, but jumps are kept inside modules/functions. Goto also perform an exit form a loop if label is not in the loop. Numbers can be used in Then/Else clause as Goto number
 
       For i=1 to 10 {
             z=0
@@ -856,11 +983,11 @@ We can use GOTO and GOSUB RETURN like in BASIC, but jumps are kept inside module
             if z<5 then 10
       }
 
-Also there are On Goto and On Gosub statements.
+> Also there are these statements: On Goto and On Gosub
 
 **Run a program**
 
-In a file (can be in UTF8, or in UTF16 LE or BE, and in Ansi) we copy this and save it as hello.gsb. So now we can execute by clicking (we have to tell to OS which program run it, so we have to find m2000.exe once)
+> In a file (can be in UTF8, or in UTF16 LE or BE, and in Ansi) we copy this and save it as hello.gsb. So now we can execute by clicking (we have to tell to OS which program run it, so we have to find m2000.exe once)
 
       Module Global Hello {
             Show
@@ -870,21 +997,152 @@ In a file (can be in UTF8, or in UTF16 LE or BE, and in Ansi) we copy this and s
       Hello
       End
 
-Another way is to open the M2000.exe, then write Edit Hello, then past only one line Print "Hello World" then press Esc and write Hello to execute this module. You can use Save hello to save it. You can use New to clear loaded modules. Now you can use Load hello to load it. To produce the above program as is, we have place all lines to Hello, and then we have to save it using save hello, "Hello : End".
-
-Also we can use Edit "hello.gsb" and place the above code or if the file exist we can apply modifications. Pressing Esc we make the save automatic. We can use Shift F12 to abort the changes.
-
+> Another way is to open the M2000.exe, then write Edit Hello, then past only one line Print "Hello World" then press Esc and write Hello to execute this module. You can use Save hello to save it. You can use New to clear loaded modules. Now you can use Load hello to load it. To produce the above program as is, we have place all lines to Hello, and then we have to save it using save hello, "Hello : End".
+> 
+> Also we can use Edit "hello.gsb" and place the above code or if the file exist we can apply modifications. Pressing Esc we make the save automatic. We can use Shift F12 to abort the changes.
 
 
 ### Environment of M2000
 
-There is a UserControl, in M2000 Environment, that make some nice widgets, and form the Gui of M2000. We can make any text resolution in console (is text-graphics console) with a simple command like Form 80,48 we make a 80 columns by 48 lines text (and also we can print non proportional text and proportional). All commands for text and lines can be used for printing also. All dialog forms are sizable (we can drag the right down corner and form not only resized but change size of letters too).
+> There is a UserControl, in M2000 Environment, that make some nice widgets, and form the Gui of M2000. We can make any text resolution in console (is text-graphics console) with a simple command like Form 80,48 we make a 80 columns by 48 lines text (and also we can print non proportional text and proportional). All commands for text and lines can be used for printing also. All dialog forms are sizable (we can drag the right down corner and form not only resized but change size of letters too).
 
 
-A simple guide to find the start of program:
+**Using User Forms**
 
-First in Visual Basic 6 we set fonts for editor a Greek one (so we read English and Greek letters). Then we load M2000.vbp
+> This example run a thread in the background and open three times a use form Window
 
-From  Mod_Text.bas find Sub Main at line 2424 (or near by), and from 2606 look the first call to Form1.something where the system start to query any command in command line.
+    Profiler
+    Thread {
+    	Print format$("running in the background {0::-10}, {1:2:-10}", tick, timecount)
+    	refresh  ' need to refresh manualy because console window has lost focus when form open
+    } as k interval 1000/60
+    Module DisplayWindow (a$){
+          Declare MyForm Form
+          \\ split statement from rem to see the change in form's title
+          Rem With MyForm,"Title", a$
+          Method MyForm,"Show",1    ' wait to close
+          Print "close now"
+    }
+    DisplayWindow "Window 1"
+    DisplayWindow "Window 2"
+    DisplayWindow "Window 3"
+    Thread k Erase
+
+> Another one example which use controls
+
+    Declare Form1 Form
+    Layer Form1 { Cls 7
+    	Move scale.x/2, scale.y/2
+    	Pen 14 { Circle Fill 14, 100, 0.5}
+    	w=scale.x
+     }
+    Declare Edit1 EditBox Form Form1
+    Declare Text1 TextBox Form Form1
+    Method Edit1, "move",1000,1000,w-2000,2000
+    Method Text1, "move",1000,3600,w-2000,600
+    With Edit1, "Text",{Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+}
+    TextBox Handle:
+    Use ctrl + left or right arrow, for moving fast skipping words and spaces. You can paste text with Ctrl+V, but without merging, the old text replaced with the new one. You can't get a copy.
+    }, "ScrollKeyUpDown", True
+    With Text1, "MaxCharLength", 100
+    Method Edit1,"TextViewOnly"
+    Method Edit1, "Transparent"
+    Method Edit1, "Colors", 15, 15
+    Method Text1, "Transparent"
+    Method Text1, "Colors", 15,15
+    m=1 : s=1
+    Function Form1.Unload {
+    	read new &ok
+    	If mm<>0 then thread mm erase : mm=0:ok=true     
+    }
+    Layer Form1 {
+    	gradient 7,0
+    	hold
+    	Thread {
+    		{
+    			Release
+    			Pen 0 { Circle Fill 0, m*100, 0.5}
+    			m+=s
+    			If m>=60 then
+    				pen random(1,4)
+    				s-!
+    			Else.If m<2 then
+    				s-!
+    				pen random(1,4)
+    			End If
+    			\\		refresh 5000
+    			method Form1, "RefreshAll"
+    		}
+    	} as mm interval 1000/24
+    }
+    With Form1, "TitleBarColor",#aaaa88, "TitleTextColor",14, "TitleIconColor",#eeeeee
+    Method Form1, "TransparentTitle"
+    Method Form1, "Show", 1
+    Threads Erase
+    Declare Form1 Nothing
+
+**Use of external COM objects**
+
+> This example use SAPI (speech API) to display text as the object speaks, using events from the object:
+
+    Module UsingEvents {
+          rem Form ! 80,66
+          \\ from version 9.9 we have to get the byvalue parameters to variables without & (which used for byref read)
+          Declare WithEvents sp "SAPI.SpVoice"
+          That$={Rosetta Code is a programming chrestomathy site.
+          The idea is to present solutions to the same task in as many different languages as possible, to demonstrate how languages are similar and different, and to aid a person with a grounding in one approach to a problem in learning another. Rosetta Code currently has 913 tasks, 214 draft tasks, and is aware of 707 languages, though we do not (and cannot) have solutions to every task in every language.}
+          EndStream=False
+          LastPosition=-1
+          TxtWidth=0
+          Function sp_Word {
+                Read New StreamNumber, StreamPosition, CharacterPosition, Length
+                Rem:  Print StreamNumber, StreamPosition , CharacterPosition, Length
+                If  LastPosition=CharacterPosition Then exit
+                LastPosition=CharacterPosition
+                Local f$=" "
+                If TxtWidth=CharacterPosition+length Then f$=". "
+                If length+pos+2>width then Print
+                Print Mid$(That$, CharacterPosition+1, Length);f$;
+                If f$=". " Then Print
+                Refresh
+          }
+          Function sp_EndStream {
+                Refresh
+                EndStream=True
+          }
+          Function sp_Sentence {
+                Read New StreamNumber, StreamPosition, CharacterPosition, Length
+                if Length>0 and not CharacterPosition=0 then Print
+                Print "  ";
+                TxtWidth=CharacterPosition+Length-1
+          }
+          Const  SVEEndInputStream = 4, SVEWordBoundary = 32
+          Const  SVESentenceBoundary = 128, SVSFlagsAsync = 1&
+     
+          With sp, "EventInterests", SVEWordBoundary+SVEEndInputStream+SVESentenceBoundary
+          Method sp, "Speak", That$, SVSFlagsAsync
+          While Not EndStream {Wait 10}
+          Wait 100
+    }
+    oldVolume=Volume
+    Volume 100
+    UsingEvents
+    Volume oldVolume
+    
+### About reading the source
+
+> A simple guide to find the start of program:
+>
+> First in Visual Basic 6 we set fonts for editor a Greek one (so we read English and Greek letters). Then we load M2000.vbp
+>
+> From  Mod_Text.bas find Sub Main at line 2424 (or near by), and from 2606 look the first call to Form1.something where the system start to query any command in command line.
 
 George Karras
+
+Kallithea Attikis
+
+Greece
