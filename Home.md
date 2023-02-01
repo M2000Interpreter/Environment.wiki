@@ -12,10 +12,9 @@ Dependencies:  Windows XP and later. Optional Access2007 runtime. System languag
 
 The Environment can be run many times (theoretically 50 times). So we can run a m2000.exe with a program and we can use another m2000.exe to edit a new program. Programs are modules and each environment can load many modules. To run a module we simply use its name (there is no Run statement). Use End to exit from environment. A program may run by clicking if we set the m2000.exe to open it. When a program includes the run statement (the name of the module) we start it without showing the console environment unless we use it by statements (perhaps we use GUI or we want silent execution). We can use the **Show** statement in out code to open the console at out will. Running m2000.exe always open the console in a magenta background and yellow text. We can change this using Settings statement which open dialogue Settings.
 
-To install binaries to be able to use M2000 interpreter (and environment) is very simple: You need only the 
-[last from google drive: M2000language.exe](https://drive.google.com/file/d/1hjEO6XvAu-l7TTwPYmPEkZZrxAXPtA41/view)
+To install binaries to be able to use M2000 interpreter (and environment) is very simple: get the latest release from this git.
 
-When you install it you get two pdf files, a GreekManual.pdf and M2000paper.pdf (also you can found these in master in github). The help file now is a dat file (it is a text file, utf-8 encoded). You can use any old help2000.mdb using from M2000 console the command **Switch "+mdb"**, and you have to copy the Help2000.mdb from master in github to appdir$ (you can open explorer from M2000 console using **win appdir$**)
+When you install it you get two pdf files, a GreekManual.pdf and M2000paper.pdf (also you can found these in master in github). The help file now is a dat file (it is a text file, utf-8 encoded). You can use any old help2000.mdb using from M2000 console the command **Switch "+mdb"**, and you have to copy the Help2000.mdb from master in github to appdir$ (you can open explorer from M2000 console using **win appdir$**). 
 
 Also in installation file there is the info.gsb file (Also a utf-8 text file) with many modules (programs in M2000). To use it do the following commands. This info shown information to allow you to use the language.
 
@@ -24,6 +23,9 @@ Also in installation file there is the info.gsb file (Also a utf-8 text file) wi
 > **load info**
 > 
 > (press F1 to save it to user folder, also this set automatic the current folder to user folder)
+
+When I want to edit/insert key/data to help file, I use the mdb file, using a program from Info file CHANGEHELP. Then another program MAKEHELP (From same Info file) create the new dat file. There are two programs: EXPORTHELP and EXPORTHELPNEW, the first one use the mdb file, the second one use the dat file, and we can select the Greek or the English records to written in a text file. Greek records are 595 and the EXPORTHELPNEW save and open the greekhelpfile.doc. Word 365 ask for encoding, it is UTF-8. This file has data for 266 pages A4. The English export has data for 298 pages A4.
+
 
 July 17, 2020
 
