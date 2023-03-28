@@ -1,0 +1,734 @@
+This is the MEditor module (exist in INFO.GSB), an editor for GSB files, using GUI, eight controls: two EditBox type controls, one for code and another for helpfile (the dat file), four ComboBox type controls as menu (a group of menu), one button locked used as label for information, and a listbox as a splitter, for resizing both EditBoxes at once. See the Method statements which used for defining menus, and by using named arguments we can define key combinations like Ctrl+S for SAVE.
+
+This example use ON GOTO for reuse of parts of File1.DblClick Gui event service function (Although we say this as Function, a type of call to local happen, at raising event, which is like a sub call with scope same as the module MEditor). The use of ON GOTO by using labels such as Open1, Save1, ExitNow, Save2, Unload break the code to specific tasks/parts and we can redirect code from one part to other. We can call other functions as subs, using Call Local statement (see Call Local InformNow("loading...")). See that this call is independent from the state of File1.DblClick. We use on goto and parts of code with labels because we follow the changes of state. See the Unload: label, we change the flag Cont2 to value True and then we use Goto Save2, so the function of Save2 depend from Cont2 state, if pass the part which ask us to save changes. If we choose SAVE on message box then a GOTO Save1 change the running part from Save2 (which start from Unload), but at Save1 we can end to exit or we can again go to Save2; This logic, known as spaghetti code type, works. We didn't use this type of code everywhere, but sometime give small code, which we can control better (especially the time we write it), we can change in one place some literals (like messages). Some languages have a wide scope for calling everything everywhere, so these they don't use On Goto or similar structure. M2000 by definition has the most narrow scope, and one level to wider this came by using subs (Sub/End Sub) and simple functions (Function/End Function), and the dummy functions/modules which we call using Call Local. All of them must exist in same module (we can't call an inner module C of module B from any module A, we have to call module B and from there we call C). Another way to wide scope came from the use of Global modules. A global module may have local modules, subs, functions, simple functions. Keep in mind that global modules used as part of libraries, and because a definition exist until the module, which that definition executed, terminate execution, these global modules exist for the caller, to be used on local/inner modules. Another way to not use Global modules as libraries, can be the use of OOP, the Group objects. A Group object has state and members as modules/functions, and may have inner groups, with own state and modules/functions. The inner groups are members of the group and the top modules/functions of group can call an inner groups module, through the use of the inner group. So to rewrtite the ON GOTO to something similar without ON GOTO there is one analogue using Group (OOP), using inner groups if we want partially state to shared among tasks/parts. My point here is that the carefully use of ON GOTO is a skill same as the skill we need for OOP of same complexity. So for me is a bad idea for anyone interest on programming to not know how and why we use GOTO. At an advanced level, this On Goto can be change to a Group which have all flags which used here as State of object. Last we have to know that a GOTO never use the return stack, so we can use as many Goto as we want without bloating the return stack. If we use methods to call parts/tasks, and these can be used for several calls, we end with the exhaust of the return stack. So if we use a group (OOP) we have to call a part and then call another not from this part but using a center, something like an event loop, which the calls came from a stack of calls (not the return stack). Calls which wait to run, or we can delete them.
+
+
+<pre><code>
+\\ notepad for M2000 programs (gsb files)
+\\ Use F1 in editor to change to no wrap<->wrap
+Clear \\ Clear all variables/objects
+Global aLL$
+Document aLL$
+if exist(appdir$+"help2000utf8.dat") then
+	Global aa, bb, where, no_par
+	Load.doc aLL$, appdir$+"help2000utf8.dat"
+	aa<=Val(paragraph$(aLL$, 1))
+	bb<=Val(paragraph$(aLL$, 2+aa))
+	find aLL$, paragraph$(aLL$,2+aa+1+2*bb)
+	where<=number : no_par<=number: flush
+end if
+Flush \\ Empty the stack
+CurDir$=Dir$
+Title$="M2000 Pad"
+Title "", 0   ' hide the console - 0
+def docFolder$
+\\ Gui Elements
+oldlinespace=linespace
+linespace 60
+// using this way, setting linespace for console as ListBoxes and EditBoxes (and popup listboxe inside Combobox)
+// Also layer NotePad get the linespace from console, execpt we use Form statement or Linespace statement
+// inside a Layer NotePad { }. For the form there is no porperty named Linespace.  We use statement insided Layer. 
+Declare NotePad Form
+Declare Pad EditBox Form NotePad
+Declare HelpPad EditBox Form NotePad
+Declare Handle1 Listbox Form NotePad
+Declare File1 Combobox Form NotePad
+Declare Edit1 Combobox Form NotePad
+Declare Run1 Combobox Form NotePad
+Declare Help1 Combobox Form NotePad
+Declare Inform1 Button Form NotePad
+linespace oldlinespace
+With Handle1, "Visible" as handle1.visible, "locked" as handle1.locked, "headeronly", true, "tabstop", false, "TitleBackColor" as mcol, "top" as handle1.top
+Method Handle1, "UseVerMove"
+mcol=#FFA000
+handle1.locked=true
+handle1.visible=false
+\\ we can display an icon (the M2000 by default)
+\\ Normal the icon is in the rright side, the control icon for close is in the left side. Here we do the oposite
+\\ Also we get the Quit property. Is a property which a Document read when do a busy work of loading to quit it.
+With NotePad,"UseIcon", True, "UseReverse", True, "Quit" as Quit
+
+\\ We nead then title height after title displayed toget the height where we place the elements, in resize event
+\\ we set the form to produce resize event by grabing the low right corner of form
+With NotePad, "Title" as Caption$, "Visible" as Visible, "TitleHeight" as tHeight, "Sizable", True
+
+
+\\ setting form, to show control box icon using english labels (use 0 for greek)
+\\ we have to place afrer "Sizable", true to have "maximeze" enabled from the start.
+Method NotePad,"MakeStandardInfo", 1
+
+
+\\ Elements Properties (some of them changed using Methods, to pass more than one value)
+\\ Change bavkground to M2000 Orange
+Method Inform1, "Colors", 15, #FFA000
+
+\\ We want the Button to act as a label only
+With Inform1, "Locked", true
+
+\\ Set the font for Pad, and for HelpPad, the two EditBoxes
+Method Pad, "FontAttr", "Verdana", 12, true   '  size=12, bold=true
+Method HelpPad,"FontAttr","Verdana", 10, true 
+
+\\ We call a method to setup EditBox for Text View (we can use keys to move the text)
+Method HelpPad, "TextViewOnly"
+
+
+\\ ShowAlways prevent changing color when HelpPad is inactive
+\\ We make some variables bound to properties
+With HelpPad, "visible" as helpshow, "ShowAlways", True, "Text" as HelpText$, "enabled" as HelpEnabled
+With HelpPad, "NoCenterLineEdit", True, "SetM2000", True, "EditDoc" as HelpEdit ' predifined for word picking
+\\ we want HelpPad not shown from beginning, so we disable it
+HelpEnabled=false
+With Pad, "NoWrap" as NoWrap
+NoWrap=True
+With Pad,  "SetM2000", True, "SelLength" as SelLength, "HighlightParagraph", True
+
+\\ Set labels for menu's headers. and thecolor for check mark/ disable items,  in menus which we have those
+With File1,"label","File", "Hover", true
+With Edit1,"label","Edit",  "Mark", Color(255,100,0),  "Hover", true
+With Run1,"label","Run",  "Mark", Color(255,100,0),  "Hover", true
+With Help1,"label","Help",  "Mark", Color(255,100,0), "Id" as Id$(), "Hover", true
+
+\\ set a property variable to read/write text to pad, also we can use Tab
+With Pad, "Text" as Pad.Text$, "NoColor", False, "ShowAlways", True, "UseTab", True, "tabwidth", 6
+
+\\ we want to control by menu  these two properties (they can change by keystroke also)
+\\ F10 tongle to hidden/no hidden characters, and Ctrl+F9 change the edit style in EditBox
+With Pad, "showparagraph" as par_Status, "NoCenterLineEdit" as style_status
+\\ they are false by default
+par_Status=False
+style_status=True
+
+\\ Just for beginnig we make a function to alter the first letter of a name, to be a title
+Def TitleStr$(a$)=ucase$(left$(a$,1))+mid$(a$,2)
+Filename$=Dir$+"Untitled.gsb"
+\\ Caption$ is the Title property of form. This is the formula to display proper the filename$ (excluding path)
+Caption$=TitleStr$(File.Name$(Filename$)) +" - M2000 Pad"
+\\ The form is hidden, but we can move it
+Method NotePad,"move", 2000, 4000, 8000, 4000
+\\ Also we like to give M2000 Orange to layer unter the title
+Layer NotePad {Cls #FFA000}
+
+\\ Now we make the menu. We set 4000 twips for each dropdown list (height calculated automatic)
+With File1,"MenuStyle", True, "MenuWidth", 4000 
+With Edit1,"MenuStyle", True, "MenuWidth", 4800 
+With Run1,"MenuStyle", True, "MenuWidth", 4000 
+With Help1,"MenuStyle", True, "MenuWidth", 4000 
+
+\\ the for This block used for erasing temporary variables, here the mi$ and mr$
+\\ we have to give a Group name (anything, so here we pick "This")
+\\ A Menuitem without name is a line separator
+\\ Menuradio used in Edit1, all other are Menuitems
+\\ the last two items in Edit1 have a third parameter to True, which means they are checkboxes
+\\ Internal
+\\ MenuItem(a$, Optional enabledthis As Boolean = True, Optional checked As Boolean = False, Optional radiobutton As Boolean = False, Optional firstate As Boolean = False, Optional IdD)
+
+For This {
+	const mi$="MenuItem"  \\ is a temporary variable only for For This Block
+	const mr$="MenuRadio"
+	Method File1, mi$,"Open",true, acc:="O", ctrl:=true
+	Method File1, mi$,"Save",true, acc:="S", ctrl:=true
+	Method File1, mi$,""    \\  only  a line here
+	Method File1, mi$,"Close",true, acc:="C", alt:=true
+	Method File1, mi$,"Quit",true, acc:="Q", alt:=true
+
+	
+	With File1, "MenuGroup","This"
+	
+	Method Edit1, mi$,"Cut",true, acc:="X", ctrl:=true
+	Method Edit1, mi$,"Copy",true, acc:="C", ctrl:=true
+	Method Edit1, mi$,"Paste",true, acc:="V", ctrl:=true
+	Method Edit1, mi$,""
+	Method Edit1, mi$,"Less Indent",true, acc:=9, ctrl:=true, shift:=true, legend:="TAB"
+	Method Edit1, mi$,"More Indent",true, acc:=9, ctrl:=true, legend:="TAB"
+	Method Edit1, mi$,""
+	Method Edit1, mr$,"Tabs for Indent",true,true , acc:="T", alt:=true
+	Method Edit1, mr$,"Spaces for Indent",true,false, acc:="S", alt:=true
+	Method Edit1, mi$,""
+	Method Edit1, mi$,"Show Hidden Characters", true, true, acc:="F10"
+	Method Edit1, mi$,"Free Style Edit", true, true, acc:="F9", shift:=True
+	Method Edit1, mi$,"Wrap Text", true, true, acc:="F1"
+
+	
+	With Edit1, "MenuGroup","This"
+
+	Method Run1, mi$,"Debug",true, acc:="F5", alt:=true
+	Method Run1, mi$,""
+	Method Run1, mi$,"Test Slow",true, acc:="F8", alt:=true
+	Method Run1, mi$,"Test Normal", true, acc:="F6", alt:=true
+	Method Run1, mi$,""
+	Method Run1, mi$,"Settings", acc:="U", ctrl:=true
+	Method Run1, mi$,"Default Folder", acc:="D", ctrl:=true
+	Method Run1, mi$,"Documents Folder",  acc:="D", alt:=true
+
+	With Run1, "MenuGroup","This"
+	Method Help1, mi$,"About",true, id:="ABOUT" ,  acc:="A", alt:=true
+	Method Help1, mi$,""
+	Method Help1, mi$,"Find Topic",true ,ID:="FIND", acc:="F", alt:=true
+	Method Help1, mi$,"Open Topic",HelpShow ,ID:="OPEN", acc:="O", shift:=true, alt:=true
+	Method Help1, mi$,""
+	Method Help1, mi$,"Close Help",HelpShow ,ID:="CLOSE", acc:="C", ctrl:=true, shift:=true
+
+
+	With Help1, "MenuGroup","This"
+}
+
+\\ Some variable for program. We can ue Def for a variable once, if we do that a second time the we get error.
+\\ always Def make local variables. We can set a type before for all non typed names after
+\\ or we can use as type and give a first value (not an expression here).
+\\ by defailt false is the va;ue for boolean type, so the =false not needed
+Def boolean LoadState=false,  old_status=false, lastword$, old_wrap=true
+
+ \\ We need some properties with inexes, so we make these as arrays 
+ \\ They look as arrays but they are objects (PropReference)
+ \\ We can give names with dot, isn't a problem. Dot can be used for any name
+With Edit1,"ListSelected" as Edit1.Selected(), "MenuEnabled" as Edit1.Enabled()
+With Help1, "MenuEnabled" as Help1.Enabled()
+
+\\ Some variables for specific task.
+\\ Document make or change a local string variable (or global using <=)  to a Document type object (a linked list of paragraphs)
+\\ we have to use Clear Name$ to erase the document's paragraphs.
+\\ Using = or <= for globals we append text to it
+Document BackUp$="\\Write something...", LoadFile$
+Def ok as boolean
+Const nl$=chr$(13)+chr$(10)
+Pad.Text$=BackUp$
+Def what$, lastcommand$, mod2run$
+
+\\ function to retrieve info from help database, help2000.mdb in appdir$
+Def boolean HelpView
+
+
+if doc.par(aLL$)=0 then
+	\\ Old for HelpM2000.mdb
+	Function GetHelp$(&word$, findit) {
+		word$=ucase$(word$)
+		Eng=chrcode(word$)<128
+		If  findit Then
+			Retrieve appdir$+"HELP2000", "Select * FROM [COMMANDS] WHERE "+If$(Eng-> "ENGLISH","DESCRIPTION")+" Like '"+word$+"%'",1,"",""
+		Else
+			Retrieve appdir$+"HELP2000", "COMMANDS",1,If$(Eng->"ENGLISH","DESCRIPTION"),word$
+		End If
+		If number>0 Then
+			read new word1$, hlp$, word2$
+			=If$(Eng->RightPart$(hlp$,"__<ENG>__"), LeftPart$(hlp$,"__<ENG>__")) :	word$=If$(Eng->word2$, word1$)
+		End If
+	}
+Else
+	Function GetHelp$(&word$, findit) {
+		Local Nword$=ucase$(word$)	
+		select case Nword$
+		case "ΓΕΝΙΚΑ"
+			Nword$="ΟΛΑ"
+		case "GENERAL"
+			Nword$="ALL"
+		End Select
+		if findit then
+			find aLL$, "\"+Nword$, where
+		else
+			find aLL$, "\"+Nword$+"!", where
+		end if
+		Read Where1
+		if Where1>0 then
+			Read  There : drop
+			Ret$=mid$(Paragraph$(aLL$, There), 2)
+			Word$=leftpart$(Ret$,"!")
+			lbl=Val(Rightpart$(Ret$,"!"))
+			info=Val(Rightpart$(Ret$,"-"))
+			if info=0 then
+				="["+LeftPart$(Paragraph$(aLL$,lbl+1), ", ")+"] "+format$(paragraph$(aLL$, 2+aa+1+There-no_par))
+			else
+				="["+RightPart$(Paragraph$(aLL$,lbl+1), ", ")+"] "+format$(paragraph$(aLL$, 2+aa+bb+info))
+			end if
+		end if
+	}
+End If
+
+
+
+\\ this call using Call Local (otherwise we get error because GetHepl$() isn't a global, or a local to FindWord)
+Function FindWord() {
+	read new word$, find=false
+	Local hlp$=GetHelp$(&Word$, find)
+	If len(hlp$) else exit
+	lastword$=word$
+	HelpText$=word$+nl$+hlp$
+	If not helpview Then helpview=true : helpenabled=true
+	Call Local Notepad.Resize(true)
+}
+
+\\this call using Call Local too, because inform1 is in this module scope
+\\ we use letter$ to pop a string (so we don't have to make a variable first)
+Function InformNow {
+	With Inform1, "Caption",  letter$
+}
+
+
+
+\\ so now we have to make some event service functions.
+\\ all these functions call local, means they use the same namespace as the one which the object defined
+\\ we have to use Read New  or place a new in parameter list () like in NotePad.Unload
+\\ this prevents to use a same local variable. Events may be called again, while still executed
+\\ to prove that we have to open a big file (rename a big txt file as gsb, say bigger than 10Mbytes)
+\\ then open it, and before actual placed in Pad, we can use he same service function to close the NotePad
+
+\\ Form's Events  (NotePad is the object)
+\\ The NotePad.Unload event get an argument by reference. If this change to true the unload canceled
+
+Function NotePad.Unload(New &Ok) {
+	If LoadState Then Quit=true : Call Local InformNow("Quit Loading..") : Exit
+	If Pad.Text$<>BackUp$ Then
+		After 50 {Call Local File1.DblClick(4)}
+		Ok=True
+	End If
+}
+\\ we can change this in code if we change the font of title (because a new TitleHeight  prodced), or if we remove the header (make it invinsible)
+def third, free
+third=1000
+With NotePad, "Width" as NP.Width, "Height" as NP.Height, "TitleHeight" as tHeight
+Method File1,"move", twipsX*3, tHeight,  twipsX*80, tHeight
+Method Edit1,"move", twipsX*3+twipsX*80, tHeight,  twipsX*80, tHeight
+Method Run1,"move",  twipsX*3+twipsX*160, tHeight,  twipsX*80, tHeight
+Method Help1,"move", twipsX*3+twipsX*240, tHeight,  twipsX*80, tHeight
+Method Inform1,"move", twipsX*3+twipsX*320, tHeight,  twipsX*160, tHeight
+
+
+Function Notepad.Resize {
+	Local FromHelp=false
+	if match("N") then Read FromHelp
+	Layer NotePad { Cls Color(255, 160, 0) ,0}
+	local tHeight1=theight*2
+	Local free=NP.Height-tHeight1-twipsX*3
+	local oldhelpshow=helpshow
+	If NP.height>1800 Then {
+		If helpview Then
+			if oldhelpshow else
+				Method Handle1, "move",twipsX*3, tHeight1+free-free/3-twipsX*3,  NP.Width-twipsX*6,twipsY*3
+			end if
+			if handle1.locked then handle1.locked=false
+			local third=handle1.top-tHeight1
+			if third<twipsX*10 then third=twipsX*10
+			if free<third then third=free/3
+			Method Pad,"move", twipsX*3, tHeight1,  NP.Width-twipsX*6, third
+			third+=tHeight1
+			Method Handle1, "move",twipsX*3, third,  NP.Width-twipsX*6,twipsX*3
+			Method HelpPad,"move", twipsX*3, third+twipsX*3,  NP.Width-twipsX*6,free-third-twipsY*3+tHeight1		
+			handle1.visible=true
+			helpshow=true
+			Method HelpPad, "resize"
+		Else
+			helpshow=false
+			handle1.visible=false
+			Method Pad,"move", twipsX*3, tHeight1,  NP.Width-twipsX*6, NP.Height-tHeight1-twipsY*3
+		End If
+		Method Pad,"Resize"
+	}
+}
+
+ms$={Find Topic
+Use ALL to get a list of all topics}
+Function HelpPad.click() {
+	Method  HelpPad, "EditTextView", false:
+	what$=lastword$
+	If ask(ms$,,,,, what$)=1 Then Read New what$ :Call Local FindWord(what$, true)
+}
+
+
+\\ this is the event to do something with a word clicking on heplPad
+Function HelpPad.word {
+	Call Local FindWord(letter$, false)
+}
+
+
+\\ From Pad we want to intercept the Ctrl+F5, to call the the first menu item in Run1
+\\ We can use a After {} thread (a M2000 Thread), to make the call asyncronus
+\\ also we make the key and shift zeroes, to not used by Pad (normaly F5 open the Replace Input Box, if we mark a word )
+Function Pad.KeyDown {
+	Read New &kc, &Shf
+	If kc=116 and shf=2 Then
+		kc=0 : shf=0
+		After 20{
+			Call Local Run1.DblClick(0)
+		}
+	else.if kc=70 and shf=2 then
+		kc=112
+	End If
+}
+
+
+\\Also we want from Pad to get a word, and open/change HelpPad
+
+\???
+
+\\ Also Local can be used if we didn't use &, for by reference variables
+\\ PopUpMenu is the standard menu for EditBox, but we can change it
+\\ using this event
+\\ This event fires when we use right mouse button  or Ctrl+F10, or Contex Menu Key.
+Function Pad.PopUp {
+      Read Local X, Y
+      Method Pad,"PopUpMenu", "",X , Y
+}
+
+\\ Each time we change SelStart or SelWidth of Pad, we get an Inform event
+Function Pad.Inform {
+	Read New L, P
+	If old_status<>par_status Then
+	With Inform1, "Caption",If$(par_status->"Hidden", "No Hidden")
+		old_status=par_status
+	else.if old_wrap <> NoWrap then
+		With Inform1, "Caption",If$(NoWrap-> "No Wrap", "Wrap Text")
+		old_wrap=NoWrap
+	Else
+		With Inform1, "Caption", format$("{0}-{1}", L,P)
+	End If
+	\\ set focus to Pad - refresh if not scheduled
+	Method Pad,"Show"
+}
+
+\\ Helper functions for Edit1
+Function SetTabs {
+	With Pad, "UseTab", True,"tabwidth",6
+	With Inform1, "Caption","Set Tabs"
+	Method Pad,"Show"	
+}
+Function SetSpaces {
+	With Pad, "SpaceIndent", 6
+	With Inform1, "Caption","Set Spaces"
+	Method Pad,"Show"
+}
+Function ChangeHidden {
+	Edit1.Selected(10)=not par_Status
+	Method Pad,"PressKey", 121, 0   ' 121=vbkeyF10
+	old_status=par_status
+	With Inform1, "Caption",If$(Edit1.Selected(10)->"Hidden", "No Hidden")
+	Method Pad,"Show"
+}
+Function ChangeStyle {
+	Edit1.Selected(11)=not style_status
+	Method Pad,"PressKey", 120, 1
+	\\ no need to refresh, the effect is internal, and we see the cursor
+	\\ to leave the center line if free style used, not only in top or bottom page
+}
+Function ChangeWrap {
+	old_wrap~
+	Edit1.Selected(12)=not old_wrap
+	NoWrap=old_wrap
+	With Inform1, "Caption",If$(NoWrap-> "No Wrap", "Wrap Text")
+'	Method Pad,"Show"
+}
+
+\\ Befor Edit1 opened
+Function Edit1.OpenMenu {
+	Local X
+	X=SelLength>0
+	Edit1.Enabled(0)=X
+	Edit1.Enabled(1)=X
+	Edit1.Selected(10)= par_Status
+	Edit1.Selected(11)= style_status
+	Edit1.Selected(12)=Not NoWrap
+	
+}
+\\ We can check in checkboxes and radiobutton withou closing the menu
+\\ if we click on checks - (not on names)
+\\ here we use If Else.If Else End If
+
+Function Edit1.MenuChecked {
+	Read New RadioIndex 
+	If RadioIndex=7 Then
+		Call Local SetTabs()
+	Else.If RadioIndex=8 Then
+		Call Local SetSpaces()
+	Else.If RadioIndex=10 Then
+		Call Local ChangeHidden()
+	Else.If RadioIndex=11 Then
+		Call Local ChangeStyle()
+	Else.If RadioIndex=12 Then
+		Call Local ChangeWrap()
+	Else
+		With Inform1, "Caption","??"
+		Method Pad,"Show"	
+	End If
+}
+
+\\ When we double click on a menu item
+\\ We use Select Case
+\\ In M2000 after a Case can be one line of commands, or a block of commands {}
+\\ but no two or more lines of commands
+Function Edit1.DblClick {
+	Read New Edit1index
+	Select Case Edit1index
+	Case 0
+		Method Pad,"mn1sub" : Method Pad,"Resize"
+	Case 1
+		Method Pad,"mn2sub"
+	Case 2
+		Method Pad, "mn3sub" : Method Pad,"GetFocus" : Method Pad,"Resize"
+	Case 4
+		Method Pad,"PressKey", 9, 1
+	Case 5
+		Method Pad,"PressKey", 9, 0
+	Case 7
+		Call Local SetTabs()
+	Case 8
+		Call Local SetSpaces()
+	Case 10
+		Call Local ChangeHidden()
+	Case 11
+		Call Local ChangeStyle()
+	Case 12
+		Call Local ChangeWrap()		
+	End Select
+}
+
+\\ Prepare the Run part
+Document TestFile$
+UseShow$={
+	Use statement Show to select when console open. Use { END } to skip waiting for key before end
+	}
+	
+\\ 0,2,3 menuitems call the same 
+\\ 1 is the line separator
+Function Run1.DblClick {
+	Read New Run1index
+	if Run1index=1 then
+		exit
+	else.if Run1index=5 then
+		Clear TestFile$
+		Prototype {
+		Module A {
+			Title "Settings", 0
+			Settings
+			Wait 2000
+			While Control$="SETTINGS"
+				Wait 500
+			End while
+		}
+		A : End
+		} as TestFile$
+		Save.Doc TestFile$, "Test1235.gsb"
+		Win appdir$+"m2000.exe", dir$+"Test1235.gsb"
+	else.if Run1index=6 then
+		dir user
+		local n=ask("Directory:"+nl$+dir$, "Information","ok","")
+	else.if Run1index=7 then
+		local olddir$=dir$
+		if docFolder$<>"" then dir docFolder$
+	       dir ? "*","Documents Folder"
+	       docFolder$=dir$
+	       dir olddir$
+	else.If ask(if$(Run1index=0->"Module to run","Command(s) to execute"	+UseShow$),,,,,mod2run$)=1 Then
+		Read mod2run$
+		Clear TestFile$
+		TestFile$=If$(Run1index=2->"Set Slow"+nl$,"")
+		if docFolder$<>"" then TestFile$="Dir "+docFolder$+nl$
+		TestFile$="Module TestThis {"+Pad.Text$+nl$+"}"+nl$
+		TestFile$="Title "+quote$(LeftPart$(Caption$," -"))+nl$
+		TestFile$="Script TestThis :"+If$(Run1index=0->"Test ","")+mod2run$+": Push Key$: Drop: End"
+		Save.Doc TestFile$, "Test1234.gsb"
+		Win appdir$+"m2000.exe", dir$+"Test1234.gsb"
+
+	End If
+}
+
+\\ This is the File1 DblCkick event
+\\ We use On Goto who start from 1, so we add one to File1index
+\\ We use labels and goto because the logic is a kind of spagheti
+\\ From Open1: may we go to Save1:
+\\ From Unload: we go to Save2:
+\\ From Save2: may we go to Save1:
+\\ There several cases to exit
+\\ the code use If with blocks {}  ' not updated yet
+\\ The Break statement stopped only from a Try {},
+\\ so Break make exit from all blocks, and exit from function.
+Function CheckText(a as string) {
+	if exist(a) then
+		if filelen(a)>0 then
+			object z=buffer(a)
+			where=instr(eval$(z), str$(chr$(13)) as byte)
+			=where>0 and where<2000
+		else
+			boolean T=True
+			=T
+		end if
+	end if
+}
+Function File1.DblClick {
+	Read New File1index
+	Local cont, cont2, f$, nl$={
+	}
+	File1index++
+	\\ Because we want some jumps..we use  On Goto
+	\\ on Goto need here a block
+	{
+		On File1index Goto Open1, Save1, ExitNow, Save2, Unload
+Exitnow:
+		Exit
+Open1:
+		If Pad.Text$<>BackUp$ Then {
+			If ask("Save Changes first?",Title$)=1 Then Goto Save1
+		}
+		Layer NotePad {
+			\\Using "**" we can go up to drives.
+			Try ok {
+				Open.file filename$,"**","Load M2000 (Gsb) File","gsb"
+			}
+			If not ok Then push "" : Dir User
+		}
+		Method Pad,"GetFocus"
+		Read f$
+		If f$<>"" Then
+			if exist(F$) then {
+				If CheckText(F$) Then 
+					Clear LoadFile$
+					Method Pad,"PressKey", 0, 0
+					LoadState=true
+					Call Local InformNow("Loading...")
+					layer NotePad {
+						Load.Doc LoadFile$, f$
+					}
+					\\ set the current directory
+					If quit Then break
+					Filename$=f$
+					dir file.path$(Filename$)
+					If not quit Then 
+						Caption$=TitleStr$(File.Name$(Filename$)) +" - M2000 Pad"
+						Clear Backup$
+						BackUp$=LoadFile$
+						Clear LoadFile$
+						Pad.Text$=BackUp$
+					End If
+				Else
+					Local A, info$
+					Info$={
+						This file has not text
+						(it is probably an encrypted file)
+					}
+					A=Ask(info$,Title$,"","")
+				end if
+			} Else Pad.text$="": Clear BackUp$
+			Call Local InformNow("Rendering...")
+			Method Pad, "Resize"
+			Call Local InformNow("Ready...")
+			LoadState=false
+		End If
+		Exit
+Save1:
+		Layer NotePad {
+			try ok {
+				Save.As Filename$,"**","Save M2000 File","gsb"
+			}
+			If not ok Then Push "" : Dir User
+		}
+		If not cont2 Then Method Pad,"GetFocus"
+		Read f$
+		If f$="" Then Exit 
+		If lcase$(file.type$(f$))<>"gsb" Then f$=f$+".gsb"
+		If Exist(f$) Then  If Ask(nl$+"Overwrite"+nl$+f$,Title$)<>1 Then Exit
+		Try ok {
+			Clear BackUp$
+			BackUp$=Pad.Text$
+			Save.Doc BackUp$, f$
+			filename$=f$
+			dir file.path$(Filename$)
+			Caption$=TitleStr$(File.Name$(Filename$)) +" - M2000 Pad"
+		}
+		If ok Else beep
+		If not cont Then Exit
+Save2:
+		cont=True
+		If Pad.Text$<>BackUp$ Then {
+			If ask("Save Changes?",Title$,"*SAVE", "CANCEL")=1 Then Goto Save1
+		}
+		Clear BackUp$
+		Pad.Text$=""
+		If Cont2 Then
+			Dir CurDir$
+			Method NotePad, "CloseNow"
+		Else
+			//if docFolder$<>"" then dir docFolder$
+			FileName$=Dir$+"Untitled.gsb"
+			Caption$=TitleStr$(File.Name$(Filename$)) +" - M2000 Pad"
+			Method Pad, "Resize"
+			Method Pad,"GetFocus"
+		End If
+		Exit
+Unload:
+		Cont2=True : Goto Save2
+	}
+}
+
+\\ These are the Help1 events
+\\ We want to enable/disable 3 and 5 menuitems
+GetIndex=lambda Help1 (id$) ->{
+	ret=-1&
+	Method Help1, "GetMenuId", id$, &ret as ok
+	if ok then =ret else =-1&
+}
+
+Function Help1.OpenMenu {
+	Help1.Enabled(GetIndex("OPEN"))=HelpShow  and not HelpEdit
+	Help1.Enabled(GetIndex("CLOSE"))=HelpShow
+}
+
+Function Help1.DblClick {
+	read new  Help1.index
+	call local InformNow(id$(Help1.index))
+	Select Case id$(Help1.index)
+	Case "ABOUT"
+	{
+		Local A, info$
+		Info$={
+			This is an example of a notepad for M2000 Programs written in M2000 and run in M2000 Environment. Choose a blue word and press ctrl+f1 or F for help.
+			}
+		A=Ask(info$,Title$,"","")
+	}
+	Case "FIND"
+		Call Local HelpPad.click()
+	Case "OPEN"
+		Method  HelpPad, "EditTextView", True: Call Local Notepad.Resize(true)
+	Case "CLOSE"
+		Method  HelpPad, "EditTextView", false : HelpView=false: handle1.visible=false: Call Local Notepad.Resize(true)
+	End Select
+	
+}
+Function Handle1.ValidMove {
+	Drop
+	Read New &Y
+	mcol=7
+	if y<tHeight+1000 then y=tHeight+1000 : exit
+	if y>NP.Height-tHeight then y=NP.Height-tHeight
+}
+Function Handle1.MouseUp {
+	Call Local Notepad.Resize()
+	mcol=#FFA000
+}
+Function HelpPad.Word() {
+	Call Local FindWord(letter$, false)
+}
+\\ this work with help
+Function Pad.Word() {
+	lastword$=letter$
+}
+Function Pad.Help {
+	Read New what$ :Call Local FindWord(what$, true)
+}
+Function Pad.About {
+	Call Local FindWord("ALL", true)
+}
+Function Notepad.InfoClick {
+	Read New X
+	If X=0 Then Call Local Help1.DblClick(0)  ' 0 for first menu item
+}
+Call Local Notepad.Resize()
+\\ make this as the default control (get focus)
+With Pad,"Default",True
+\\ open as modal
+With NotePad,  "Blink", 50, "BlinkTimes", 20
+Method NotePad,"Show", 1
+Declare Pad Nothing
+Declare NotePad Nothing 
+If Module(Info) Then
+	Title "Info"
+end if
+
+</code></pre>
