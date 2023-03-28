@@ -359,7 +359,7 @@ A New command (erase all modules from memory) refresh list for commands always.
     Set Module letter$ : Return A, 2:=Stackitem(A,2)+1
     Print A \\ 1 4 3 4
     
-    We can add this part.
+    // We can add this part.
     Optimization off
     Gosub 100
     Gosub 100
@@ -384,7 +384,7 @@ The same program using optimization off. Now we have to use Call Return to call 
     Print A \\ 1 4 3 4
     optimization on
 
-    Function name can't change! We can use dot before name.
+    // Function name can't change! We can use dot before name.
     Function abs (s) {
           =s
     }
