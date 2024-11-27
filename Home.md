@@ -5,7 +5,7 @@ Source for M2000 Interpreter/Environment need Visual Basic 6 is required (writte
 ### For source
 > Before opening the source, prepare IDE for Greek font (text in vb files are in ANSI form, as expected). We run the source from the IDE and this produces the dll so we run M2000.exe which uses this dll. To run Greek commands from the ide we have to turn support for non Unicode programs (the VB6 IDE), to Greek. If we didn't the program will run but won't understand Greek statements, only the English statements.
 
-Check [Compile Code](https://github.com/M2000Interpreter/Environment/wiki/Welcome-to-the-M2000-Version-9.0-wiki)
+Check [Compile Code](https://github.com/M2000Interpreter/Environment/wiki/Welcome-to-the-M2000-Version-10.0-wiki)
 
 ### For binaries
 Dependencies:  Windows XP and later. Optional Access2007 runtime. System language can be anything, the final program, the M2000 Environment, is Unicode aware. There is no use of VB6 controls (the application use PictureBox, WEbBrowser, and user controls). Dialogues and User Forms (GUI) constructed with one user control capable of creating buttons, textboxes, lists, comboboxes, and Editboxes. Layout for all controls is the same in the OS used. Also the Environment is dpi aware (play in any dpi setting), and multi monitor setting. Version 12 have some user controls, to be used at will, and can use external controls.
