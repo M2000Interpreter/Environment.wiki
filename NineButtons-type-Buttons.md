@@ -1,5 +1,5 @@
-This is an example of 30 buttons of type 
-Code for ninebuttons was from [Vladimir Vissoultchev, user wqweto in vbforoums](https://github.com/wqweto/NinePatch)
+This is an example of 30 buttons of type NineButtons.
+Code for Ninebuttons was from [Vladimir Vissoultchev, user wqweto in vbforoums](https://github.com/wqweto/NinePatch)
 
 ![Scfreenshot](https://github.com/M2000Interpreter/Environment/blob/main/newbuttons.png?raw=true)
 
