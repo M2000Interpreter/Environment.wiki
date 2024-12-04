@@ -1,5 +1,6 @@
 This is the MEditor module (exist in INFO.GSB), an editor for GSB files, using GUI, eight controls: two EditBox type controls, one for code and another for helpfile (the dat file), four ComboBox type controls as menu (a group of menu), one button locked used as label for information, and a listbox as a splitter, for resizing both EditBoxes at once. See the Method statements which used for defining menus, and by using named arguments we can define key combinations like Ctrl+S for SAVE.
 
+!https://github.com/M2000Interpreter/Environment/blob/main/meditor.png?raw=true(M2000 Editor Form)!
 
 This example use ON GOTO for reuse of parts of File1.DblClick Gui event service function (Although we say this as Function, a type of call to local happen, at raising event, which is like a sub call with scope same as the module MEditor). 
 
@@ -215,7 +216,7 @@ if doc.par(aLL$)=0 then
 	Function GetHelp$(&word$, findit) {
 		word$=ucase$(word$)
 		Eng=chrcode(word$)<128
-		If  findit Then
+		If findit Then
 			Retrieve appdir$+"HELP2000", "Select * FROM [COMMANDS] WHERE "+If$(Eng-> "ENGLISH","DESCRIPTION")+" Like '"+word$+"%'",1,"",""
 		Else
 			Retrieve appdir$+"HELP2000", "COMMANDS",1,If$(Eng->"ENGLISH","DESCRIPTION"),word$
@@ -741,5 +742,4 @@ Declare NotePad Nothing
 If Module(Info) Then
 	Title "Info"
 end if
-
 </code></pre>
