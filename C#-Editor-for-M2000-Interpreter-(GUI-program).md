@@ -177,26 +177,26 @@ Function Edit1.DblClick {
       Read Local Edit1index
       Select Case Edit1index
       Case 0
-            {
-            Method Pad,"mn1sub"
-            Method Pad,"Resize"
-            }
+           {
+           Method Pad,"mn1sub"
+           Method Pad,"Resize"
+           }
       Case 1
             Method Pad,"mn2sub"
       Case 2
-            {
+           {
                  Method Pad, "mn3sub"
                  Method Pad,"GetFocus"
                  Method Pad,"Resize"
            }
         Case 4
            {
-                  Method Pad,"PressKey", 9, 1
-            }
+                 Method Pad,"PressKey", 9, 1
+           }
         Case 5
            {
-                  Method Pad,"PressKey", 9, 0
-            }
+                 Method Pad,"PressKey", 9, 0
+           }
       End Select
 
 }
@@ -220,8 +220,8 @@ function cs_choose{
 
 Function Dark(){  '  13619071
       With Pad, "ColorSet", 0, "linespace", 60, "SelectionColor", -#FF0000, "SelectionTextColor", -color(14), "HighLightColor", -Color(60,60,128)
-       Method Pad, "Colors", -color(50,50,50),-color(14),,,-color(0)
-        Method Pad, "SetBarStyle", #DD9033, -1
+      Method Pad, "Colors", -color(50,50,50),-color(14),,,-color(0)
+      Method Pad, "SetBarStyle", #DD9033, -1
       Method Pad, "Show"
       
       
@@ -262,7 +262,7 @@ If RadioIndex =3 Then {
       Method Pad, "Show"
       }
 } Else.If RadioIndex =4 Then {
-     After 30 { local a$="."+File.type$(Filename$), b$=File.name$(Filename$)
+      After 30 { local a$="."+File.type$(Filename$), b$=File.name$(Filename$)
       Filename$=File.path$(Filename$)+Left$(b$,Len(b$)-Len(a$))+".cs"
       Caption$=TitleStr$(File.Name$(Filename$)) +" - M2000 Pad"
       typ$="cs"
@@ -289,9 +289,9 @@ Function File1.DblClick {
 Exitnow:
       Exit
 Open1:
-      If Pad.text$<>BackUp$ Then {
+     If Pad.text$<>BackUp$ Then {
             If Ask("Save Changes first?",title$, "Yes","No")=1 Then Goto Save1
-      }
+     }
      Layer NotePad {
            Open.file filename$,,"Load Text ("+typ$+") File",typ$
      }
@@ -315,22 +315,22 @@ Open1:
       }
       Exit
 Save1:
-      Layer NotePad {
-            Save.As Filename$,,"Save Text ("+typ$+") File",typ$
-      }
-      If Not cont2 Then Method Pad,"GetFocus"
-      Read f$   ' from save.as we get a value
-      If f$="" Then Exit 
-      If Lcase$(File.type$(f$))<>typ$ Then f$=f$+"."+typ$
-      If Exist(f$) Then  If Ask(NL$+"Overwrite"+NL$+f$,title$, "Yes","No")<>1 Then Exit
-      Try ok {
-        Clear BackUp$
-        BackUp$=Pad.text$
-        Save.Doc BackUp$, f$  ' by default 2 - Utf-8
-        filename$=f$
-        lookpath$=file.path$(Filename$)
-        Caption$=TitleStr$(File.Name$(Filename$)) +" - C# Editor"
-      }
+     Layer NotePad {
+       Save.As Filename$,,"Save Text ("+typ$+") File",typ$
+     }
+     If Not cont2 Then Method Pad,"GetFocus"
+     Read f$   ' from save.as we get a value
+     If f$="" Then Exit 
+     If Lcase$(File.type$(f$))<>typ$ Then f$=f$+"."+typ$
+     If Exist(f$) Then  If Ask(NL$+"Overwrite"+NL$+f$,title$, "Yes","No")<>1 Then Exit
+     Try ok {
+          Clear BackUp$
+          BackUp$=Pad.text$
+          Save.Doc BackUp$, f$  ' by default 2 - Utf-8
+          filename$=f$
+          lookpath$=file.path$(Filename$)
+          Caption$=TitleStr$(File.Name$(Filename$)) +" - C# Editor"
+     }
      If ok Else Beep
      If Not cont Then Exit
 Save2:
@@ -353,10 +353,10 @@ Unload:
       }
 }
 function gecsc_folder {
-             dir path$(0x24)+"Microsoft.NET\Framework\"
-             dir ? dir$, "Choose Framework"
-             path$=dir$
-             dir user
+            dir path$(0x24)+"Microsoft.NET\Framework\"
+            dir ? dir$, "Choose Framework"
+            path$=dir$
+            dir user
 }
 
 thread {
@@ -369,10 +369,10 @@ thread {
                   Method Pad,"Show"                  
             }
       } else.if exist(lookpath$+"test.exe") then {
-             Comp.Enabled(1)=true
-             Comp.Enabled(2)=true
-             informe$="Compiled"
-             thread this hold
+            Comp.Enabled(1)=true
+            Comp.Enabled(2)=true
+            informe$="Compiled"
+            thread this hold
       }
 
 } as lookEXE interval 1000
