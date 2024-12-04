@@ -16,6 +16,6 @@ The code in EditBox in M2000Pad is not M2000, it is VB6, a Bas file. There is a 
 
 Enjoy Programming
 
-[Image from Linux Ubuntu Studio](https://drive.google.com/file/d/1QM8jGKXDRlYrfTAAIUjhrjVvGuZC4P0PPw/view?usp=sharing)
-[Image from Windows 8](https://drive.google.com/file/d/1dqr665YMDDYnxb_9R1dvHNqywexB6F1FUA/view?usp=sharing)
+[Image from Linux Ubuntu Studio](https://drive.google.com/file/d/1QM8jGKXDRlYrfTAAIUjhrjVvGuZC4P0PPw)
+[Image from Windows 8](https://drive.google.com/file/d/1dqr665YMDDYnxb_9R1dvHNqywexB6F1FUA)
 
