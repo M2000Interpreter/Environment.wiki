@@ -3,7 +3,7 @@
 Source for M2000 Interpreter/Environment need Visual Basic 6 is required (written using the Enterprise Edition, although no special features are used from that edition).
 
 ### For source
-> Before opening the source, prepare IDE for Greek font (text in vb files are in ANSI form, as expected). We run the source from the IDE and this produces the dll so we run M2000.exe which uses this dll. To run Greek commands from the ide we have to turn support for non Unicode programs (the VB6 IDE), to Greek. If we didn't the program will run but won't understand Greek statements, only the English statements.
+> Before opening the source, m2000.vbp, prepare IDE for Greek font (text in vb files are in ANSI form, as expected). We run the source from the IDE and this produces the dll so we run M2000.exe which uses this dll. To run Greek commands from the ide we have to turn support for non Unicode programs (the VB6 IDE), to Greek. If we didn't the program will run but won't understand Greek statements, only the English statements. The M2000.exe removed from the Code sp you have to compile it from mexe.vbp. Remeber when we run m2000.dll from IDE we can put breakpoints. We can run twice the M2000.exe when we have the M2000.dll running from IDE.
 
 Check [Compile Code](https://github.com/M2000Interpreter/Environment/wiki/Welcome-to-the-M2000-Version-10.0-wiki)
 
